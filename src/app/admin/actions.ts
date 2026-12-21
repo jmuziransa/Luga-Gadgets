@@ -30,6 +30,8 @@ export async function save(content: Store) {
   if (!(await authorized())) return "Session expired. Sign in again.";
   if (content.phone && !/^[1-9]\d{7,14}$/.test(content.phone))
     return "Use a WhatsApp number with country code, digits only.";
+  if (content.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(content.email))
+    return "Use a valid order email address, or leave it blank.";
   if (Object.keys(policies).some((k) => !content.policies[k]?.trim()))
     return "Please complete every policy.";
   if (
@@ -38,12 +40,19 @@ export async function save(content: Store) {
       (p) =>
         !p.name.trim() ||
         !categories.includes(p.category) ||
-        !Number.isSafeInteger(p.price) ||
-        p.price <= 0 ||
-        !p.image.match(/^(https:\/\/|\/[\w-])/),
+        !p.detail.trim() ||
+        !p.image.match(/^(https:\/\/|\/[\w-])/) ||
+        !p.variants.length ||
+        p.variants.some(
+          (v) =>
+            !Number.isSafeInteger(v.ugx) ||
+            v.ugx <= 0 ||
+            !Number.isSafeInteger(v.stock) ||
+            v.stock < 0,
+        ),
     )
   )
-    return "Add at least one product and check names, prices and image URLs.";
+    return "Add at least one product and check names, descriptions, image URLs, prices and stock.";
   const db = await getDb();
   await db
     .insert(settings)

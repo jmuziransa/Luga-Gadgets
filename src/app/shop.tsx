@@ -3,14 +3,18 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   AudioLines,
+  Camera,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Heart,
   Laptop,
+  Mail,
   Menu,
   Minus,
+  Music2,
   Pause,
+  Phone,
   Play,
   Plus,
   Search,
@@ -18,9 +22,11 @@ import {
   Smartphone,
   Trash2,
   Truck,
+  Video,
+  Watch,
   X,
 } from "lucide-react";
-import { Store, Product, categories, policies } from "./catalog";
+import { Store, Product, Variant, categories, policies } from "./catalog";
 const navigation = {
   home: "Home",
   shop: "Shop",
@@ -28,6 +34,48 @@ const navigation = {
   contact: "Contact",
 };
 const path = (key: string) => (key === "home" ? "/" : "/" + key);
+const methods = [
+  "Kampala delivery",
+  "Delivery outside Kampala",
+  "Pickup",
+];
+const methodInfo = [
+  "Free delivery in Kampala. You can pay on delivery.",
+  "Delivery fees apply across the rest of Uganda. Payment on delivery is not available. Contact us to confirm the fee and payment arrangements.",
+  "Contact us to arrange a pickup time and location.",
+];
+const slides: Record<string, { title: string[]; text: string }> = {
+  Audio: {
+    title: ["Feel Every", "Beat."],
+    text: "Wireless noise-canceling headphones",
+  },
+  Phones: {
+    title: ["Capture", "More."],
+    text: "Pro performance. Stunning detail.",
+  },
+  Wearables: {
+    title: ["Go Even", "Further."],
+    text: "Precision tracking for every adventure",
+  },
+  "PCs & Laptops": {
+    title: ["Power Your", "Day."],
+    text: "Serious performance in a portable frame.",
+  },
+  Accessories: {
+    title: ["Upgrade Your", "Setup."],
+    text: "Accessories that complete your kit.",
+  },
+};
+const label = (p: Product, v: Variant) =>
+  [p.name, v.colour, v.size].filter(Boolean).join(" · ");
+const keyOf = (p: Product, v: Variant) => {
+  const i = p.variants.indexOf(v);
+  return i === 0 ? p.id : `${p.id}-${i}`;
+};
+const priced = (p: Product) =>
+  p.variants.find((v) => v.stock > 0)?.ugx ?? p.variants[0]?.ugx ?? 0;
+const stocked = (p: Product) =>
+  p.variants.reduce((a, v) => a + v.stock, 0);
 function WhatsApp() {
   return (
     <svg width="29" height="29" viewBox="0 0 32 32" fill="currentColor">
@@ -50,21 +98,17 @@ function Hero({
 }) {
   const [slide, setSlide] = useState(0),
     [paused, pause] = useState(false);
-  const slides = products.slice(0, 3);
-  const index = slide % slides.length;
-  const p = slides[index];
+  const index = slide % products.length;
+  const p = products[index];
   const Icon =
     p.category === "Phones"
       ? Smartphone
-      : p.category === "PCs"
+      : p.category === "PCs & Laptops"
         ? Laptop
-        : AudioLines;
-  const copy =
-    p.category === "Audio"
-      ? ["Feel Every", "Beat."]
-      : p.category === "Phones"
-        ? ["Capture", "More."]
-        : ["Power Your", "Day."];
+        : p.category === "Wearables"
+          ? Watch
+          : AudioLines;
+  const copy = slides[p.category] ?? slides.Accessories;
   useEffect(() => {
     if (paused) return;
     const t = setTimeout(() => setSlide(slide + 1), 12000);
@@ -79,16 +123,16 @@ function Hero({
             {p.name}
           </div>
           <h1>
-            {copy[0]}
+            {copy.title[0]}
             <br />
-            <span>{copy[1]}</span>
+            <span>{copy.title[1]}</span>
           </h1>
-          <p>{p.description}</p>
+          <p>{copy.text}</p>
           <div className="buy">
             <button className="primary" onClick={() => open(p)}>
               Shop Now <ArrowRight size={20} />
             </button>
-            <strong>{money(p.price)}</strong>
+            <strong>{money(priced(p))}</strong>
           </div>
         </div>
         <div className="art">
@@ -98,10 +142,10 @@ function Hero({
             <img alt={p.name} src={p.image} />
           </button>
         </div>
-        {slides.length > 1 && (
+        {products.length > 1 && (
           <>
             <div className="dots">
-              {slides.map((s, i) => (
+              {products.map((s, i) => (
                 <button
                   key={s.id}
                   aria-label={"Show " + s.name}
@@ -120,7 +164,7 @@ function Hero({
               <button
                 aria-label="Previous"
                 onClick={() =>
-                  setSlide((index + slides.length - 1) % slides.length)
+                  setSlide((index + products.length - 1) % products.length)
                 }
               >
                 <ChevronLeft />
@@ -136,7 +180,17 @@ function Hero({
   );
 }
 export default function Shop({ store, page }: { store: Store; page: string }) {
-  const { products } = store;
+  const products = store.products.filter((p) => !p.hidden);
+  const options = products.flatMap((p) =>
+    p.variants.map((v) => ({
+      p,
+      v,
+      key: keyOf(p, v),
+      name: label(p, v),
+      price: v.ugx,
+      limit: v.stock,
+    })),
+  );
   const [bag, cart] = useState<Record<string, number>>({}),
     [saved, save] = useState<string[]>([]),
     [currency, change] = useState("UGX"),
@@ -144,6 +198,8 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
     [query, search] = useState(""),
     [category, filter] = useState("All"),
     [item, view] = useState<Product>(),
+    [choice, pick] = useState<Variant>(),
+    [method, setMethod] = useState(0),
     [ready, setReady] = useState(false);
   useEffect(() => {
     try {
@@ -155,8 +211,19 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
     setReady(true);
   }, []);
   useEffect(() => {
-    if (ready) localStorage.luga = JSON.stringify({ bag, saved, currency });
+    if (ready)
+      localStorage.luga = JSON.stringify({ bag, saved, currency });
   }, [bag, saved, currency, ready]);
+  useEffect(() => {
+    const clamp = (b: Record<string, number>) =>
+      Object.fromEntries(
+        options
+          .filter((o) => b[o.key] > 0 && o.limit > 0)
+          .map((o) => [o.key, Math.min(b[o.key], o.limit)]),
+      );
+    if (ready) cart((b) => clamp(b));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, store]);
   useEffect(() => {
     function close(e: KeyboardEvent) {
       if (e.key === "Escape") show("");
@@ -172,27 +239,39 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
     currency +
     " " +
     (currency === "UGX" ? n : Math.round(n / 3700)).toLocaleString("en-US");
-  const inBag = products.filter((p) => bag[p.id] > 0);
-  const count = inBag.reduce((a, p) => a + bag[p.id], 0);
-  const total = inBag.reduce((a, p) => a + p.price * bag[p.id], 0);
+  const inBag = options.filter((o) => bag[o.key] > 0);
+  const count = inBag.reduce((a, o) => a + bag[o.key], 0);
+  const total = inBag.reduce((a, o) => a + o.price * bag[o.key], 0);
   const whatsapp = (text: string) =>
     "https://wa.me/" + store.phone + "?text=" + encodeURIComponent(text);
   const contact = whatsapp("Hello Luga Gadgets! I have a question.");
-  const order = whatsapp(
-    [
-      "Hello Luga Gadgets! I would like to order:",
-      ...inBag.map(
-        (p) => `${bag[p.id]} × ${p.name} — ${money(bag[p.id] * p.price)}`,
-      ),
-      "Total: " + money(total),
-    ].join("\n"),
-  );
+  const orderText = [
+    "Hello Luga Gadgets,",
+    "I'd like to order:",
+    ...inBag.map((o) => `${bag[o.key]} × ${o.name} — ${money(bag[o.key] * o.price)}`),
+    "Subtotal: " + money(total),
+    "Order method: " + methods[method],
+    "Please confirm availability, final price, payment and " +
+      (method === 2 ? "pickup details" : "delivery fees") +
+      ".",
+  ].join("\n");
+  const order = whatsapp(orderText);
+  const email =
+    store.email &&
+    "mailto:" +
+      store.email +
+      "?subject=" +
+      encodeURIComponent("Order inquiry") +
+      "&body=" +
+      encodeURIComponent(orderText);
   function open(p: Product) {
     view(p);
+    pick(p.variants.find((v) => v.stock > 0) || p.variants[0]);
     show("product");
   }
-  function add(p: Product) {
-    cart({ ...bag, [p.id]: (bag[p.id] || 0) + 1 });
+  function add(key: string, limit: number) {
+    if (bag[key] >= limit) return;
+    cart({ ...bag, [key]: (bag[key] || 0) + 1 });
     show("bag");
   }
   function fav(p: Product) {
@@ -215,7 +294,7 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
   }
   const brand = (
     <a className="brand" href="/">
-      <img src="/logo.png" alt="" />
+      <img src="/luga.svg" alt="" />
       Luga&nbsp;<span>Gadgets</span>
     </a>
   );
@@ -232,23 +311,26 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
   const bagContent = count ? (
     <>
       <div>
-        {inBag.map((p) => (
-          <div className="line" key={p.id}>
-            <img src={p.image} alt="" />
+        {inBag.map((o) => (
+          <div className="line" key={o.key}>
+            <img src={o.p.image} alt="" />
             <div>
-              <b>{p.name}</b>
-              <p>{money(p.price * bag[p.id])}</p>
+              <b>{o.name}</b>
+              <p>{money(o.price * bag[o.key])}</p>
               <div className="quantity">
                 <button
                   aria-label="Decrease"
-                  onClick={() => cart({ ...bag, [p.id]: bag[p.id] - 1 })}
+                  onClick={() =>
+                    cart({ ...bag, [o.key]: bag[o.key] - 1 })
+                  }
                 >
                   <Minus />
                 </button>
-                {bag[p.id]}
+                {bag[o.key]}
                 <button
                   aria-label="Increase"
-                  onClick={() => cart({ ...bag, [p.id]: bag[p.id] + 1 })}
+                  disabled={bag[o.key] >= o.limit}
+                  onClick={() => add(o.key, o.limit)}
                 >
                   <Plus />
                 </button>
@@ -256,7 +338,7 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
             </div>
             <button
               aria-label="Remove"
-              onClick={() => cart({ ...bag, [p.id]: 0 })}
+              onClick={() => cart({ ...bag, [o.key]: 0 })}
             >
               <Trash2 size={18} />
             </button>
@@ -264,17 +346,35 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
         ))}
       </div>
       <h3 className="row">
-        Total <span>{money(total)}</span>
+        Subtotal <span>{money(total)}</span>
       </h3>
-      <a
-        className="primary green"
-        href={order}
-        target="_blank"
-        rel="noreferrer"
-      >
+      <label className="field">
+        Delivery or pickup
+        <select
+          value={method}
+          onChange={(e) => setMethod(Number(e.target.value))}
+        >
+          {methods.map((m, i) => (
+            <option key={m} value={i}>
+              {m}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className="note">{methodInfo[method]}</p>
+      <a className="primary green" href={order} target="_blank" rel="noreferrer">
         <WhatsApp />
         Order via WhatsApp
       </a>
+      {email && (
+        <a className="secondary" href={email}>
+          <Mail size={18} /> Order by Email
+        </a>
+      )}
+      <p className="note">
+        Send your order request to confirm the final price and availability. No
+        payment is taken here.
+      </p>
     </>
   ) : (
     <div className="empty">
@@ -292,6 +392,10 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
     </>
   );
   const home = page === "home";
+  const featured = products.filter((p) => p.featured && stocked(p));
+  const heroSlides = ["Audio", "Phones", "Wearables"]
+    .map((c) => featured.find((p) => p.category === c))
+    .filter(Boolean) as Product[];
   const listing = products.filter(
     (p) =>
       (page !== "wishlist" || saved.includes(p.id)) &&
@@ -342,7 +446,9 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
           </div>
         </div>
       </header>
-      {home && <Hero products={products} money={money} open={open} />}
+      {home && heroSlides.length > 0 && (
+        <Hero products={heroSlides} money={money} open={open} />
+      )}
       {["home", "shop", "wishlist"].includes(page) ? (
         <main className="wrap listing">
           <div className="row">
@@ -373,22 +479,29 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
             </div>
           )}
           <div className="grid">
-            {listing.slice(0, home ? 4 : undefined).map((p) => (
+            {(home ? featured : listing).map((p) => (
               <article key={p.id}>
                 {fav(p)}
                 <button className="photo" onClick={() => open(p)}>
                   <img src={p.image} alt={p.name} />
                 </button>
-                <small>{p.category}</small>
+                <small>
+                  {p.category} · {stocked(p) ? stocked(p) + " in stock" : "Sold out"}
+                </small>
                 <h3>
                   <button onClick={() => open(p)}>{p.name}</button>
                 </h3>
                 <div className="row">
-                  <b>{money(p.price)}</b>
+                  <b>{money(priced(p))}</b>
                   <button
                     className="add"
                     aria-label="Add to bag"
-                    onClick={() => add(p)}
+                    aria-disabled={!stocked(p)}
+                    disabled={!stocked(p)}
+                    onClick={() => {
+                      const v = p.variants.find((x) => x.stock > 0);
+                      if (v) add(keyOf(p, v), v.stock);
+                    }}
                   >
                     <Plus />
                   </button>
@@ -396,7 +509,7 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
               </article>
             ))}
           </div>
-          {!listing.length && (
+          {!listing.length && page !== "home" && (
             <div className="empty">
               {page === "wishlist"
                 ? "Your wishlist is empty."
@@ -422,31 +535,77 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
           ) : policies[page] ? (
             <p>{store.policies[page]}</p>
           ) : page === "about" ? (
-            <>
-              <p>
-                Luga Gadgets is a Kampala gadget shop for phones, PCs, audio and
-                accessories. Browse online and order directly with our team on
-                WhatsApp.
-              </p>
-              <p>
-                Delivery is free within Kampala, where you can also pay on
-                delivery.
-              </p>
-              <a className="primary" href="/shop">
-                Shop Now <ArrowRight />
-              </a>
-            </>
+            <div className="split">
+              <div>
+                <p>
+                  We&rsquo;re a gadget shop for people who want technology that
+                  fits their day. From a laptop for work to headphones for the
+                  commute, we curate phones, PCs, audio gear, wearables and
+                  accessories that work well together.
+                </p>
+                <p>
+                  Not sure which model to pick? Tell us how you&rsquo;ll use it
+                  and we&rsquo;ll help you compare options.
+                </p>
+                <a className="primary" href="/contact">
+                  Contact Us <ArrowRight size={18} />
+                </a>
+              </div>
+              <img className="feature" src="/pcs.jpg" alt="Luga Gadgets selection" />
+            </div>
           ) : (
-            <>
-              <p>
-                Need help choosing a gadget or placing an order? Talk to our
-                team in Kampala, Uganda.
-              </p>
-              <a className="primary green" href={contact}>
-                <WhatsApp />
-                Chat on WhatsApp {store.phone && "+" + store.phone}
-              </a>
-            </>
+            <div className="split">
+              <div>
+                <p>Ask about a gadget, check availability or arrange an order.</p>
+                <div className="contacts">
+                  <a href="tel:+256775610125">
+                    <Phone size={18} /> Call 077-56-10-125
+                  </a>
+                  {store.phone && (
+                    <a href={contact} target="_blank" rel="noreferrer">
+                      <WhatsApp /> WhatsApp
+                    </a>
+                  )}
+                  {store.email && (
+                    <a href={"mailto:" + store.email}>
+                      <Mail size={18} /> {store.email}
+                    </a>
+                  )}
+                  <a
+                    href="https://www.tiktok.com/@lugagadgetsug"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Music2 size={18} /> TikTok
+                  </a>
+                  <a
+                    href="https://www.instagram.com/luga_gadgets"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Camera size={18} /> Instagram
+                  </a>
+                  <a
+                    href="https://www.youtube.com/@lugagadgets1508"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    <Video size={18} /> YouTube
+                  </a>
+                </div>
+                <h3>Delivery &amp; pickup</h3>
+                {methods.map((m, i) => (
+                  <p className="method" key={m}>
+                    <b>{m}:</b> {methodInfo[i]}
+                  </p>
+                ))}
+              </div>
+              <img
+                className="feature"
+                src="/phones.jpg"
+                alt="Luga Gadgets selection"
+              />
+            </div>
           )}
         </main>
       )}
@@ -465,11 +624,16 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
             <a href="/wishlist">Wishlist</a>
             <a href="/cart">Cart</a>
             <a href={contact}>WhatsApp</a>
+            <a href="/admin">Admin</a>
           </div>
           <div>
             <b>Policies</b>
             {policyLinks}
           </div>
+        </div>
+        <div className="wrap disclaimer">
+          Sample prices · USD 1 = UGX 3,700 (indicative). Confirm current prices
+          with Luga Gadgets.
         </div>
       </footer>
       <a
@@ -532,14 +696,15 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
                       <img src={p.image} alt="" />
                       <div>
                         {p.name}
-                        <p>{money(p.price)}</p>
+                        <p>{money(priced(p))}</p>
                       </div>
                     </button>
                   ))}
                 <p className="noresults">No gadgets found.</p>
               </>
             ) : (
-              item && (
+              item &&
+              choice && (
                 <>
                   <div className="photo">
                     <img alt={item.name} src={item.image} />
@@ -548,15 +713,97 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
                     <h2>{item.name}</h2>
                     {fav(item)}
                   </div>
-                  <p>{item.description}</p>
+                  <p>{item.detail}</p>
+                  {[...new Set(item.variants.map((v) => v.colour))].filter(
+                    Boolean,
+                  ).length > 0 && (
+                    <div className="variants">
+                      {[...new Set(item.variants.map((v) => v.colour))].map(
+                        (c) => (
+                          <button
+                            key={c}
+                            className={choice.colour === c ? "selected" : ""}
+                            onClick={() =>
+                              pick(
+                                item.variants.find(
+                                  (v) => v.colour === c && v.stock,
+                                ) ||
+                                  item.variants.find((v) => v.colour === c)!,
+                              )
+                            }
+                          >
+                            {c}
+                          </button>
+                        ),
+                      )}
+                    </div>
+                  )}
+                  {[...new Set(item.variants.map((v) => v.size))].filter(
+                    Boolean,
+                  ).length > 0 && (
+                    <div className="variants">
+                      {[...new Set(item.variants.map((v) => v.size))].map(
+                        (s) => (
+                          <button
+                            key={s}
+                            className={choice.size === s ? "selected" : ""}
+                            onClick={() =>
+                              pick(
+                                item.variants.find(
+                                  (v) => v.size === s && v.stock,
+                                ) || item.variants.find((v) => v.size === s)!,
+                              )
+                            }
+                          >
+                            {s}
+                          </button>
+                        ),
+                      )}
+                    </div>
+                  )}
+                  <p className={choice.stock ? "stock ok" : "stock out"}>
+                    {choice.stock
+                      ? choice.stock - (bag[keyOf(item, choice)] || 0) +
+                        " available"
+                      : "Out of stock"}
+                  </p>
+                  <dl className="specs">
+                    {item.specs
+                      .split("\n")
+                      .filter(Boolean)
+                      .map((line) => {
+                        const i = line.indexOf(":");
+                        return (
+                          <div key={line}>
+                            <dt>{line.slice(0, i)}</dt>
+                            <dd>{line.slice(i + 1).trim()}</dd>
+                          </div>
+                        );
+                      })}
+                  </dl>
                   {item.category === "Phones" && (
                     <a className="blue" href="/warranty">
                       6-month phone warranty
                     </a>
                   )}
-                  <h3>{money(item.price)}</h3>
-                  <button className="primary" onClick={() => add(item)}>
-                    Add to Bag <ShoppingBag size={20} />
+                  <a className="delivery-link" href="/contact">
+                    <Truck size={17} /> Delivery &amp; pickup information{" "}
+                    <ArrowRight size={15} />
+                  </a>
+                  <h3>{money(choice.ugx)}</h3>
+                  <button
+                    className="primary"
+                    disabled={
+                      !choice.stock ||
+                      bag[keyOf(item, choice)] >= choice.stock
+                    }
+                    onClick={() => add(keyOf(item, choice), choice.stock)}
+                  >
+                    {!choice.stock
+                      ? "Out of stock"
+                      : bag[keyOf(item, choice)] >= choice.stock
+                        ? "All stock in bag"
+                        : "Add to Bag"}
                   </button>
                 </>
               )

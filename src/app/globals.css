@@ -869,3 +869,271 @@ textarea,
     font-size: 22px;
   }
 }
+
+/* --- restored About / Contact pages --- */
+.document h1 {
+  margin-bottom: 18px;
+}
+.document h3 {
+  margin: 34px 0 8px;
+}
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 46px;
+  align-items: center;
+}
+.split .feature {
+  width: 100%;
+  max-height: 430px;
+  object-fit: cover;
+  border-radius: 22px;
+  box-shadow: 0 24px 60px #0c203f26;
+}
+.contacts {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 22px 0 6px;
+}
+.contacts a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 650;
+  color: #29405f;
+}
+.contacts a:hover {
+  color: var(--blue);
+}
+.contacts svg {
+  color: var(--blue);
+}
+.method {
+  font-size: 14.5px;
+  line-height: 1.6;
+  margin: 10px 0;
+}
+.method b {
+  color: #29405f;
+}
+/* --- shopping bag: delivery select, notes, email button --- */
+.field {
+  display: block;
+  font-weight: 650;
+  margin-top: 16px;
+}
+.field select {
+  display: block;
+  width: 100%;
+  border-radius: 12px;
+  padding: 13px;
+  border: 1px solid #cfdaec;
+  background: white;
+  margin: 8px 0 0;
+  font-weight: 400;
+  line-height: 1.5;
+}
+.note {
+  font-size: 13.5px;
+  color: #777f8e;
+  line-height: 1.55;
+  margin: 12px 0;
+}
+.secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 13px;
+  padding: 13px;
+  border: 1px solid #cfdaec;
+  border-radius: 13px;
+  font-weight: 650;
+  color: var(--navy);
+}
+.secondary:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.quantity button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+/* --- product drawer: variant chips, stock, specs --- */
+.variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 8px 0 14px;
+}
+.variants button {
+  border: 1px solid #cfdaec;
+  border-radius: 999px;
+  padding: 9px 17px;
+  font-weight: 600;
+  color: #29405f;
+  background: white;
+}
+.variants button:hover {
+  border-color: var(--blue);
+}
+.variants button.selected {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: white;
+}
+.stock {
+  font-size: 14px;
+  font-weight: 650;
+  margin: 0 0 12px;
+}
+.stock.ok {
+  color: #079e54;
+}
+.stock.out {
+  color: #c92a2a;
+}
+.specs {
+  margin: 0 0 16px;
+}
+.specs div {
+  display: flex;
+  gap: 18px;
+  padding: 9px 0;
+  border-bottom: 1px dashed #e0e8f5;
+}
+.specs dt {
+  color: #777f8e;
+  font-size: 14px;
+  min-width: 160px;
+}
+.specs dd {
+  margin: 0;
+  flex: 1;
+  font-weight: 600;
+  text-align: right;
+}
+.delivery-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #41516f;
+  margin: 4px 0 14px;
+}
+.delivery-link:hover,
+.delivery-link svg {
+  color: var(--blue);
+}
+.add:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+/* --- footer disclaimer --- */
+.wrap.disclaimer {
+  display: block;
+  margin-top: 34px;
+  padding-top: 18px;
+  border-top: 1px solid #dae4f3;
+  font-size: 12.5px;
+  color: #8b93a5;
+}
+/* --- admin: options & stock editor --- */
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 26px;
+  margin: 6px 0 12px;
+  font-weight: 500;
+  text-transform: none;
+}
+.checks label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  cursor: pointer;
+}
+.checks input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+.admin .box {
+  background: #f5f8fe;
+  border: 1px solid #e2ebf9;
+  border-radius: 16px;
+  padding: 18px;
+  margin: 18px 0;
+}
+.admin .box h3 {
+  margin: 0 0 4px;
+}
+.admin .box > small {
+  display: block;
+  margin-bottom: 14px;
+  color: #777f8e;
+}
+.variant {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 0.9fr auto;
+  gap: 12px;
+  align-items: end;
+  padding: 12px 0;
+  border-bottom: 1px dashed #dbe5f5;
+}
+.variant label {
+  margin: 0;
+  font-weight: 500;
+}
+.variant input {
+  padding: 10px;
+  margin: 5px 0 0;
+}
+.variant > button {
+  padding: 11px 13px;
+  border-radius: 10px;
+  color: #c92a2a;
+  font-weight: 600;
+}
+.variant > button:disabled {
+  color: #b9c1d1;
+  cursor: not-allowed;
+}
+.add-option {
+  color: var(--blue);
+  font-weight: 700;
+  margin-top: 12px;
+}
+.danger {
+  color: #c92a2a;
+  font-weight: 650;
+  margin-top: 16px;
+}
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .split .feature {
+    max-height: 300px;
+  }
+  .variant {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .specs div {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .specs dd {
+    text-align: left;
+  }
+  .specs dt {
+    min-width: 0;
+  }
+}
