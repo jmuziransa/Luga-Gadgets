@@ -1,6 +1,6 @@
 "use server";
 import { cookies } from "next/headers";
-import { db, ready } from "@/db";
+import { getDb } from "@/db";
 import { settings } from "@/db/schema";
 import { categories, policies, type Store } from "../catalog";
 import { authorized, matches, token } from "../data";
@@ -44,7 +44,7 @@ export async function save(content: Store) {
     )
   )
     return "Add at least one product and check names, prices and image URLs.";
-  await ready();
+  const db = await getDb();
   await db
     .insert(settings)
     .values({ id: 1, content })

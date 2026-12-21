@@ -1,11 +1,11 @@
-import { db, ready } from "@/db";
+import { getDb } from "@/db";
 import { settings } from "@/db/schema";
 import { initial } from "./catalog";
 import { cookies } from "next/headers";
 import { createHmac, timingSafeEqual } from "node:crypto";
 export async function readStore() {
   try {
-    await ready();
+    const db = await getDb();
     return (await db.select().from(settings).limit(1))[0]?.content ?? initial;
   } catch (error) {
     console.error("Database unavailable, serving the built-in catalog:", error);

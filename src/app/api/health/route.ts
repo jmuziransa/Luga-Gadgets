@@ -1,11 +1,11 @@
-import { db, ready } from "@/db";
+import { getDb } from "@/db";
 import { sql } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    await ready();
+    const db = await getDb();
     await db.execute(sql`select 1`);
     return Response.json({ ok: true });
   } catch {
