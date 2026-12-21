@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.next/
+node_modules/
+.pgdata/
+.zcode-site/
+.zcode-site.json
+*.tsbuildinfo
+next-env.d.ts
