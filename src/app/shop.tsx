@@ -236,9 +236,13 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
     };
   }, [panel]);
   const money = (n: number) =>
-    currency +
-    " " +
-    (currency === "UGX" ? n : Math.round(n / 3700)).toLocaleString("en-US");
+    currency === "UGX"
+      ? "UGX " + n.toLocaleString("en-US")
+      : "USD " +
+        (n / 3700).toLocaleString("en-US", {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        });
   const inBag = options.filter((o) => bag[o.key] > 0);
   const count = inBag.reduce((a, o) => a + bag[o.key], 0);
   const total = inBag.reduce((a, o) => a + o.price * bag[o.key], 0);
@@ -270,7 +274,7 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
     show("product");
   }
   function add(key: string, limit: number) {
-    if (bag[key] >= limit) return;
+    if (limit <= 0 || (bag[key] || 0) >= limit) return;
     cart({ ...bag, [key]: (bag[key] || 0) + 1 });
     show("bag");
   }
@@ -479,7 +483,7 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
             </div>
           )}
           <div className="grid">
-            {(home ? featured : listing).map((p) => (
+            {(home ? (featured.length ? featured : products) : listing).map((p) => (
               <article key={p.id}>
                 {fav(p)}
                 <button className="photo" onClick={() => open(p)}>
@@ -723,6 +727,7 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
                           <button
                             key={c}
                             className={choice.colour === c ? "selected" : ""}
+                            aria-pressed={choice.colour === c}
                             onClick={() =>
                               pick(
                                 item.variants.find(
@@ -747,6 +752,7 @@ export default function Shop({ store, page }: { store: Store; page: string }) {
                           <button
                             key={s}
                             className={choice.size === s ? "selected" : ""}
+                            aria-pressed={choice.size === s}
                             onClick={() =>
                               pick(
                                 item.variants.find(

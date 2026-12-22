@@ -593,7 +593,7 @@ aside .primary,
 .admin {
   max-width: 800px;
   margin: auto;
-  padding: 50px 24px 90px;
+  padding: 50px 24px 130px;
   min-height: 60vh;
 }
 .document > p {
@@ -908,6 +908,9 @@ textarea,
 }
 .contacts svg {
   color: var(--blue);
+  width: 18px;
+  height: 18px;
+  flex: none;
 }
 .method {
   font-size: 14.5px;
