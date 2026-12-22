@@ -62,7 +62,13 @@ export default function DashboardShell({
   newEnquiries: number;
 }) {
   const pathname = usePathname();
-  const title = titles[pathname] ?? "Dashboard";
+  const title =
+    titles[pathname] ??
+    (pathname.startsWith("/admin/store/category/")
+      ? "Category Products"
+      : pathname.startsWith("/admin/store/product/")
+        ? "Product Editor"
+        : "Dashboard");
   const [mobileNav, setMobileNav] = useState(false);
   return (
     <div className="min-h-screen bg-gradient-to-br from-[#e3e7f5] via-[#eef1f9] to-[#f7f9fc] p-3 sm:p-5 lg:p-7">

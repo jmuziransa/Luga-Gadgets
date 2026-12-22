@@ -2,7 +2,6 @@ import { desc } from "drizzle-orm";
 import { getDb } from "@/db";
 import { enquiries, leads } from "@/db/schema";
 import { authorized, readStore } from "../data";
-import { categories } from "../catalog";
 import Overview, { type OverviewData } from "@/components/admin/overview";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +14,7 @@ export default async function AdminOverview() {
 
   const live = store.products.filter((p) => !p.hidden);
   const hidden = store.products.length - live.length;
-  const stockValue = store.products.reduce(
+  const stockValue = live.reduce(
     (a, p) => a + p.variants.reduce((s, v) => s + v.ugx * v.stock, 0),
     0,
   );
@@ -58,7 +57,7 @@ export default async function AdminOverview() {
     };
   });
 
-  const weekAgo = Date.now() - 7 * 86400000;
+  const weekAgo = days[6].getTime();
   const data: OverviewData = {
     products: live.length,
     hidden,
@@ -73,14 +72,14 @@ export default async function AdminOverview() {
     leads: leadRows.length,
     leadsWeek: leadRows.filter((l) => l.createdAt.getTime() >= weekAgo).length,
     series,
-    stockByCategory: categories.map((c, i) => ({
+    stockByCategory: store.categories.map((c, i) => ({
       label: c,
       value: live
         .filter((p) => p.category === c)
         .reduce((a, p) => a + p.variants.reduce((s, v) => s + v.stock, 0), 0),
       color: donutColors[i % donutColors.length],
     })),
-    productsByCategory: categories.map((c, i) => ({
+    productsByCategory: store.categories.map((c, i) => ({
       label: c,
       value: live.filter((p) => p.category === c).length,
       color: donutColors[i % donutColors.length],

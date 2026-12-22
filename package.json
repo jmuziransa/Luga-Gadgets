@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "autostart": "bash scripts/autostart.sh",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
@@ -44,6 +45,7 @@
     "drizzle-kit": "0.31.10",
     "eslint": "9.39.4",
     "eslint-config-next": "16.4.6",
+    "playwright": "^1.66.1",
     "postcss": "8.5.23",
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3"

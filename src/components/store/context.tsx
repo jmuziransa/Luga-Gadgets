@@ -23,6 +23,7 @@ type Option = {
 type StoreValue = {
   store: Store;
   products: Product[];
+  categories: string[];
   options: Option[];
   bag: Record<string, number>;
   cart: (b: Record<string, number> | ((b: Record<string, number>) => Record<string, number>)) => void;
@@ -68,6 +69,7 @@ export function StoreProvider({
   children: ReactNode;
 }) {
   const products = store.products.filter((p) => !p.hidden);
+  const categories = store.categories;
   const options = products.flatMap((p) =>
     p.variants.map((v) => ({
       p,
@@ -92,10 +94,14 @@ export function StoreProvider({
   useEffect(() => {
     try {
       const data = JSON.parse(localStorage.luga || "{}");
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       cart(data.bag || {});
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       save(data.saved || []);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       change(data.currency || "UGX");
     } catch {}
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setReady(true);
   }, []);
 
@@ -113,6 +119,7 @@ export function StoreProvider({
           .filter((o) => b[o.key] > 0 && o.limit > 0)
           .map((o) => [o.key, Math.min(b[o.key], o.limit)]),
       );
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (ready) cart((b) => clamp(b));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, store]);
@@ -164,6 +171,8 @@ export function StoreProvider({
     show("bag");
   }
 
+  const activeCategory =
+    category === "All" || categories.includes(category) ? category : "All";
   const featured = products.filter((p) => p.featured && stocked(p));
 
   return (
@@ -171,6 +180,7 @@ export function StoreProvider({
       value={{
         store,
         products,
+        categories,
         options,
         bag,
         cart,
@@ -182,7 +192,7 @@ export function StoreProvider({
         show,
         query,
         search,
-        category,
+        category: activeCategory,
         filter,
         item,
         choice,

@@ -29,6 +29,13 @@ export type Product = {
   hidden: boolean;
   variants: Variant[];
 };
+export type Store = {
+  phone: string;
+  email: string;
+  categories: string[];
+  policies: Record<string, string>;
+  products: Product[];
+};
 const product = (
   id: string,
   name: string,
@@ -53,9 +60,10 @@ const product = (
     stock,
   })),
 });
-export const initial = {
+export const initial: Store = {
   phone: "256779238211",
   email: "lugagadgets@gmail.com",
+  categories: [...categories],
   policies: {
     warranty:
       "Our warranty lasts six months from the date of purchase and applies to phones only. PCs, audio products and accessories are not covered.\n\nTo request support, contact Luga Gadgets with proof of purchase, your phone model and a description of the issue.",
@@ -191,4 +199,81 @@ Water resistance: IP68`,
     ),
   ],
 };
-export type Store = typeof initial;
+export function slugifyCategory(name: string) {
+  return (
+    name
+      .normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase()
+      .replace(/&/g, "and")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "category"
+  );
+}
+
+export function isSafeImageUrl(url: string) {
+  return /^(https?:\/\/[^\s]+|\/(?!\/)[\w.~%\-/]+)$/.test(url);
+}
+
+// Repairs older or malformed stored content so every consumer can rely on the
+// full Store shape (in particular, stores saved before categories were
+// editable do not have a `categories` field yet).
+export function normalizeStore(value: unknown): Store {
+  const raw =
+    value && typeof value === "object" ? (value as Partial<Store>) : {};
+  const seen = new Set<string>();
+  const custom = (Array.isArray(raw.categories) ? raw.categories : [])
+    .filter((c): c is string => typeof c === "string")
+    .map((c) => c.trim())
+    .filter((c) => {
+      const key = c.toLowerCase();
+      if (!c || c.length > 40 || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    })
+    .slice(0, 60);
+  const categoryList = custom.length ? custom : [...categories];
+  const rawProducts = Array.isArray(raw.products) ? raw.products : [];
+  const products: Product[] = rawProducts
+    .filter((p): p is Product => !!p && typeof p === "object")
+    .map((p) => ({
+      id:
+        typeof p.id === "string" && p.id.trim()
+          ? p.id
+          : crypto.randomUUID(),
+      name: typeof p.name === "string" ? p.name : "",
+      category:
+        typeof p.category === "string" && categoryList.includes(p.category)
+          ? p.category
+          : categoryList[0],
+      detail: typeof p.detail === "string" ? p.detail : "",
+      specs: typeof p.specs === "string" ? p.specs : "",
+      image: typeof p.image === "string" ? p.image : "",
+      featured: !!p.featured,
+      hidden: !!p.hidden,
+      variants: Array.isArray(p.variants) && p.variants.length
+        ? p.variants.map((v) => ({
+            colour: typeof v?.colour === "string" ? v.colour : "",
+            size: typeof v?.size === "string" ? v.size : "",
+            ugx: Number.isFinite(Number(v?.ugx)) ? Number(v.ugx) : 0,
+            stock: Number.isFinite(Number(v?.stock)) ? Number(v.stock) : 0,
+          }))
+        : [{ colour: "", size: "", ugx: 0, stock: 0 }],
+    }));
+  const rawPolicies =
+    raw.policies && typeof raw.policies === "object" ? raw.policies : {};
+  return {
+    phone: typeof raw.phone === "string" ? raw.phone : initial.phone,
+    email: typeof raw.email === "string" ? raw.email : initial.email,
+    categories: categoryList,
+    policies: Object.fromEntries(
+      Object.keys(initial.policies).map((key) => [
+        key,
+        typeof rawPolicies[key] === "string"
+          ? rawPolicies[key]
+          : initial.policies[key],
+      ]),
+    ),
+    products: products.length ? products : initial.products,
+  };
+}

@@ -7,25 +7,43 @@ import {
   ChevronLeft,
   ChevronRight,
   Laptop,
+  Package,
   Pause,
   Play,
   Smartphone,
   Watch,
+  type LucideIcon,
 } from "lucide-react";
 import type { Product } from "@/app/catalog";
 import { useStore } from "./context";
-import { priced, slides } from "./helpers";
+import { priced, slides, stocked } from "./helpers";
+
+const categoryIcons: Record<string, LucideIcon> = {
+  Phones: Smartphone,
+  "PCs & Laptops": Laptop,
+  Audio: AudioLines,
+  Wearables: Watch,
+};
 
 export default function Hero() {
-  const { featured, money, open } = useStore();
-  const products = (
-    ["Audio", "Phones", "Wearables"]
-      .map((c) => featured.find((p) => p.category === c))
-      .filter(Boolean) as Product[]
-  );
-  if (!products.length) return null;
+  const { featured, products, money, open } = useStore();
+  const pool = featured.length
+    ? featured
+    : products.filter((p) => stocked(p) > 0);
+  const picks: Product[] = [];
+  for (const category of ["Audio", "Phones", "Wearables"]) {
+    const match = pool.find(
+      (p) => p.category === category && !picks.includes(p),
+    );
+    if (match) picks.push(match);
+  }
+  for (const product of pool) {
+    if (picks.length >= 3) break;
+    if (!picks.includes(product)) picks.push(product);
+  }
+  if (!picks.length) return null;
 
-  return <HeroStage products={products} money={money} open={open} />;
+  return <HeroStage products={picks} money={money} open={open} />;
 }
 
 function HeroStage({
@@ -41,15 +59,11 @@ function HeroStage({
     [paused, pause] = useState(false);
   const index = slide % products.length;
   const p = products[index];
-  const Icon =
-    p.category === "Phones"
-      ? Smartphone
-      : p.category === "PCs & Laptops"
-        ? Laptop
-        : p.category === "Wearables"
-          ? Watch
-          : AudioLines;
-  const copy = slides[p.category] ?? slides.Accessories;
+  const Icon = categoryIcons[p.category] ?? Package;
+  const copy = slides[p.category] ?? {
+    title: [p.category, "Collection."],
+    text: p.detail || "Explore the latest from Luga Gadgets.",
+  };
   useEffect(() => {
     if (paused) return;
     const t = setTimeout(() => setSlide(slide + 1), 12000);

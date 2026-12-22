@@ -99,26 +99,33 @@ export default function Drawers() {
               value={query}
               onChange={(e) => search(e.target.value)}
             />
-            {products
-              .filter((p) =>
-                (p.name + " " + p.category)
-                  .toLowerCase()
-                  .includes(query.trim().toLowerCase()),
-              )
-              .map((p) => (
-                <button
-                  className="line"
-                  key={p.id}
-                  onClick={() => open(p)}
-                >
-                  <img src={p.image} alt="" />
-                  <div>
-                    {p.name}
-                    <p>{money(priced(p))}</p>
-                  </div>
-                </button>
-              ))}
-            <p className="noresults">No gadgets found.</p>
+            {products.filter((p) =>
+              (p.name + " " + p.category)
+                .toLowerCase()
+                .includes(query.trim().toLowerCase()),
+            ).length ? (
+              products
+                .filter((p) =>
+                  (p.name + " " + p.category)
+                    .toLowerCase()
+                    .includes(query.trim().toLowerCase()),
+                )
+                .map((p) => (
+                  <button
+                    className="line"
+                    key={p.id}
+                    onClick={() => open(p)}
+                  >
+                    <img src={p.image} alt="" />
+                    <div>
+                      {p.name}
+                      <p>{money(priced(p))}</p>
+                    </div>
+                  </button>
+                ))
+            ) : (
+              <p className="noresults">No gadgets found.</p>
+            )}
           </>
         ) : (
           item &&
@@ -141,14 +148,19 @@ export default function Drawers() {
                       key={c}
                       className={choice.colour === c ? "selected" : ""}
                       aria-pressed={choice.colour === c}
-                      onClick={() =>
-                        pick(
-                          item.variants.find(
-                            (v) => v.colour === c && v.stock,
+                      onClick={() => {
+                        const candidates = item.variants.filter(
+                          (v) => v.colour === c,
+                        );
+                        const match =
+                          candidates.find(
+                            (v) => v.stock > 0 && v.size === choice.size,
                           ) ||
-                            item.variants.find((v) => v.colour === c)!,
-                        )
-                      }
+                          candidates.find((v) => v.stock > 0) ||
+                          candidates.find((v) => v.size === choice.size) ||
+                          candidates[0];
+                        if (match) pick(match);
+                      }}
                     >
                       {c}
                     </button>
@@ -164,12 +176,19 @@ export default function Drawers() {
                       key={s}
                       className={choice.size === s ? "selected" : ""}
                       aria-pressed={choice.size === s}
-                      onClick={() =>
-                        pick(
-                          item.variants.find((v) => v.size === s && v.stock) ||
-                            item.variants.find((v) => v.size === s)!,
-                        )
-                      }
+                      onClick={() => {
+                        const candidates = item.variants.filter(
+                          (v) => v.size === s,
+                        );
+                        const match =
+                          candidates.find(
+                            (v) => v.stock > 0 && v.colour === choice.colour,
+                          ) ||
+                          candidates.find((v) => v.stock > 0) ||
+                          candidates.find((v) => v.colour === choice.colour) ||
+                          candidates[0];
+                        if (match) pick(match);
+                      }}
                     >
                       {s}
                     </button>
@@ -181,20 +200,30 @@ export default function Drawers() {
                   ? choice.stock - (bag[keyOf(item, choice)] || 0) + " available"
                   : "Out of stock"}
               </p>
-              <dl className="specs">
-                {item.specs
-                  .split("\n")
-                  .filter(Boolean)
-                  .map((line) => {
-                    const i = line.indexOf(":");
-                    return (
-                      <div key={line}>
-                        <dt>{line.slice(0, i)}</dt>
-                        <dd>{line.slice(i + 1).trim()}</dd>
-                      </div>
-                    );
-                  })}
-              </dl>
+              {item.specs.trim() && (
+                <dl className="specs">
+                  {item.specs
+                    .split("\n")
+                    .map((line) => line.trim())
+                    .filter(Boolean)
+                    .map((line, index) => {
+                      const i = line.indexOf(":");
+                      if (i <= 0)
+                        return (
+                          <div key={`${line}-${index}`}>
+                            <dt>Details</dt>
+                            <dd>{line}</dd>
+                          </div>
+                        );
+                      return (
+                        <div key={`${line}-${index}`}>
+                          <dt>{line.slice(0, i)}</dt>
+                          <dd>{line.slice(i + 1).trim()}</dd>
+                        </div>
+                      );
+                    })}
+                </dl>
+              )}
               {item.category === "Phones" && (
                 <a className="blue" href="/warranty">
                   6-month phone warranty

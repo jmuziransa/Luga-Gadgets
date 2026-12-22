@@ -1,311 +1,173 @@
 "use client";
 import { useState, useTransition } from "react";
-import { type Store, type Product, policies, categories } from "@/app/catalog";
+import { useRouter } from "next/navigation";
+import { Check, Save, X } from "lucide-react";
+import { type Store, policies } from "@/app/catalog";
 import { save } from "@/app/admin/actions";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import CategoriesPanel from "./categories-panel";
 
-const empty = (): Product => ({
-  id: crypto.randomUUID(),
-  name: "",
-  category: categories[0],
-  detail: "",
-  specs: "",
-  image: "",
-  featured: false,
-  hidden: false,
-  variants: [{ colour: "", size: "", ugx: 0, stock: 0 }],
-});
-
-// Full store editor: products, policies and store settings, embedded in the
-// dashboard. Publishing writes to the database and refreshes the site.
+// Store management: category/product management lives on dedicated pages while
+// policies and contact settings are edited and published here.
 export default function StoreEditor({ store }: { store: Store }) {
-  const [draft, set] = useState(store),
-    [message, notify] = useState("");
+  const router = useRouter();
+  const [phone, setPhone] = useState(store.phone);
+  const [email, setEmail] = useState(store.email);
+  const [draftPolicies, setDraftPolicies] = useState(store.policies);
+  const [dirty, setDirty] = useState(false);
+  const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
 
-  function patch(change: Partial<Store>) {
-    set({ ...draft, ...change });
-    notify("Unpublished changes");
+  function publish() {
+    start(async () => {
+      try {
+        const result = await save({
+          ...store,
+          phone: phone.replace(/[\s+-]/g, ""),
+          email: email.trim(),
+          policies: draftPolicies,
+        });
+        setMessage(result);
+        if (result === "Changes published.") {
+          setDirty(false);
+          router.refresh();
+        }
+      } catch {
+        setMessage("Unable to publish. Please try again.");
+      }
+    });
   }
 
   return (
-    <div className="admin">
+    <div className="flex flex-col gap-4">
       <Tabs defaultValue="Products">
-        <TabsList className="w-full max-w-md">
-          <TabsTrigger value="Products">Products</TabsTrigger>
-          <TabsTrigger value="Policies">Policies</TabsTrigger>
-          <TabsTrigger value="Settings">Settings</TabsTrigger>
-        </TabsList>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <TabsList>
+            <TabsTrigger value="Products">Products</TabsTrigger>
+            <TabsTrigger value="Policies">Policies</TabsTrigger>
+            <TabsTrigger value="Settings">Settings</TabsTrigger>
+          </TabsList>
+          {message && (
+            <span
+              role="status"
+              className={
+                "inline-flex items-center gap-1.5 text-[12.5px] font-semibold " +
+                (message === "Changes published." ? "text-good" : "text-bad")
+              }
+            >
+              {message === "Changes published." && <Check className="size-4" />}
+              {message}
+              <button
+                aria-label="Dismiss message"
+                onClick={() => setMessage("")}
+                className="cursor-pointer opacity-60 hover:opacity-100"
+              >
+                <X className="size-3.5" />
+              </button>
+            </span>
+          )}
+        </div>
 
         <TabsContent value="Products">
-          <button
-            className="primary"
-            onClick={() => patch({ products: [empty(), ...draft.products] })}
-          >
-            Add product
-          </button>
-          {draft.products.map((p, i) => {
-            function change<T extends keyof Product>(
-              key: T,
-              value: Product[T],
-            ) {
-              patch({
-                products: draft.products.map((v, index) =>
-                  index === i ? { ...v, [key]: value } : v,
-                ),
-              });
-            }
-            function changeVariant(
-              n: number,
-              key: string,
-              value: string | number,
-            ) {
-              change(
-                "variants",
-                p.variants.map((v, index) =>
-                  index === n ? { ...v, [key]: value } : v,
-                ),
-              );
-            }
-            return (
-              <details key={p.id} open={!p.name || undefined}>
-                <summary>
-                  {p.name || "New product"}{" "}
-                  <small>
-                    ·{" "}
-                    {p.hidden
-                      ? "Hidden"
-                      : p.featured
-                        ? "Featured"
-                        : "Published"}
-                  </small>
-                </summary>
-                <label>
-                  Name
-                  <input
-                    value={p.name}
-                    onChange={(e) => change("name", e.target.value)}
-                  />
-                </label>
-                <label>
-                  Category
-                  <select
-                    value={p.category}
-                    onChange={(e) => change("category", e.target.value)}
-                  >
-                    {categories.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  Image URL (/name.jpg or https://…)
-                  <input
-                    value={p.image}
-                    onChange={(e) => change("image", e.target.value)}
-                  />
-                </label>
-                <label>
-                  Description
-                  <textarea
-                    rows={3}
-                    value={p.detail}
-                    onChange={(e) => change("detail", e.target.value)}
-                  />
-                </label>
-                <label>
-                  Specifications
-                  <textarea
-                    rows={6}
-                    placeholder={"Display: 6.3 inches\nBattery: 5000 mAh"}
-                    value={p.specs}
-                    onChange={(e) => change("specs", e.target.value)}
-                  />
-                  <small>
-                    One specification per line, in the format “Name: Value”.
-                  </small>
-                </label>
-                <div className="checks">
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={p.featured}
-                      onChange={(e) => change("featured", e.target.checked)}
-                    />
-                    Featured on the home page
-                  </label>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={p.hidden}
-                      onChange={(e) => change("hidden", e.target.checked)}
-                    />
-                    Hidden from the shop
-                  </label>
-                </div>
-                <div className="box">
-                  <h3>Options &amp; stock</h3>
-                  <small>
-                    One row per combination. Leave colour and size blank for a
-                    single standard model. Zero stock marks an option
-                    unavailable.
-                  </small>
-                  {p.variants.map((v, n) => (
-                    <div className="variant" key={n}>
-                      <label>
-                        Colour
-                        <input
-                          value={v.colour}
-                          placeholder="Black"
-                          onChange={(e) =>
-                            changeVariant(n, "colour", e.target.value)
-                          }
-                        />
-                      </label>
-                      <label>
-                        Size / storage
-                        <input
-                          value={v.size}
-                          placeholder="128 GB"
-                          onChange={(e) =>
-                            changeVariant(n, "size", e.target.value)
-                          }
-                        />
-                      </label>
-                      <label>
-                        Price (UGX)
-                        <input
-                          type="number"
-                          min={1}
-                          value={v.ugx || ""}
-                          onChange={(e) =>
-                            changeVariant(n, "ugx", e.target.valueAsNumber)
-                          }
-                        />
-                      </label>
-                      <label>
-                        Stock
-                        <input
-                          type="number"
-                          min={0}
-                          value={v.stock}
-                          onChange={(e) =>
-                            changeVariant(n, "stock", e.target.valueAsNumber)
-                          }
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        aria-label="Remove option"
-                        disabled={p.variants.length === 1}
-                        onClick={() =>
-                          change(
-                            "variants",
-                            p.variants.filter((x) => x !== v),
-                          )
-                        }
-                      >
-                        Remove
-                      </button>
-                    </div>
-                  ))}
-                  <button
-                    type="button"
-                    className="add-option"
-                    onClick={() =>
-                      change("variants", [
-                        ...p.variants,
-                        {
-                          ...p.variants[0],
-                          colour: "",
-                          size: "",
-                          stock: 0,
-                        },
-                      ])
-                    }
-                  >
-                    Add option
-                  </button>
-                </div>
-                <button
-                  className="danger"
-                  onClick={() => {
-                    if (confirm("Remove this product?"))
-                      patch({
-                        products: draft.products.filter((v) => v !== p),
-                      });
-                  }}
-                >
-                  Remove product
-                </button>
-              </details>
-            );
-          })}
+          <CategoriesPanel store={store} />
         </TabsContent>
 
         <TabsContent value="Policies">
-          {Object.entries(policies).map(([id, title]) => (
-            <label key={id}>
-              {title}
-              <textarea
-                rows={6}
-                value={draft.policies[id]}
-                onChange={(e) =>
-                  patch({ policies: { ...draft.policies, [id]: e.target.value } })
-                }
-              />
-            </label>
-          ))}
+          <Card>
+            <CardHeader>
+              <CardTitle>Store policies</CardTitle>
+              <CardDescription>
+                Shown on the public policy pages and linked from the footer.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+              {Object.entries(policies).map(([id, title]) => (
+                <Label key={id} className="gap-2">
+                  {title}
+                  <Textarea
+                    rows={6}
+                    value={draftPolicies[id] ?? ""}
+                    onChange={(e) => {
+                      setDirty(true);
+                      setMessage("");
+                      setDraftPolicies({
+                        ...draftPolicies,
+                        [id]: e.target.value,
+                      });
+                    }}
+                  />
+                </Label>
+              ))}
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="Settings">
-          <label>
-            WhatsApp number with country code
-            <input
-              placeholder="256…"
-              value={draft.phone}
-              onChange={(e) =>
-                patch({ phone: e.target.value.replace(/[\s+-]/g, "") })
-              }
-            />
-            <small>
-              Leave blank to open the WhatsApp recipient picker instead of a
-              direct chat.
-            </small>
-          </label>
-          <label>
-            Order email address
-            <input
-              type="email"
-              placeholder="orders@example.com"
-              value={draft.email}
-              onChange={(e) => patch({ email: e.target.value.trim() })}
-            />
-            <small>
-              Used for the “Order by Email” button in the shopping bag. Leave
-              blank to hide it.
-            </small>
-          </label>
+          <Card className="max-w-2xl">
+            <CardHeader>
+              <CardTitle>Store contact details</CardTitle>
+              <CardDescription>
+                Used for WhatsApp orders, email orders and contact links.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              <Label>
+                WhatsApp number with country code
+                <Input
+                  placeholder="256…"
+                  value={phone}
+                  onChange={(e) => {
+                    setDirty(true);
+                    setMessage("");
+                    setPhone(e.target.value.replace(/[\s+-]/g, ""));
+                  }}
+                />
+                <small>
+                  Leave blank to open the WhatsApp recipient picker instead of a
+                  direct chat.
+                </small>
+              </Label>
+              <Label>
+                Order email address
+                <Input
+                  type="email"
+                  placeholder="orders@example.com"
+                  value={email}
+                  onChange={(e) => {
+                    setDirty(true);
+                    setMessage("");
+                    setEmail(e.target.value);
+                  }}
+                />
+                <small>
+                  Used for the “Order by Email” button in the shopping bag.
+                  Leave blank to hide it.
+                </small>
+              </Label>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
 
-      <div className="publish row">
-        <span role="status">{message}</span>
-        <button
-          disabled={pending}
-          className="primary"
-          onClick={() =>
-            start(async () => {
-              try {
-                notify(await save(draft));
-              } catch {
-                notify("Unable to publish. Please try again.");
-              }
-            })
-          }
-        >
-          {pending ? "Saving…" : "Publish changes"}
-        </button>
+      <div className="sticky bottom-3 z-10 flex items-center justify-between gap-3 rounded-2xl border border-line bg-white/95 px-4 py-3 shadow-[0_8px_30px_rgba(16,26,46,0.08)] backdrop-blur">
+        <span className="text-[12.5px] font-semibold text-muted">
+          {dirty ? "You have unpublished policy or setting changes." : "All changes are published."}
+        </span>
+        <Button onClick={publish} disabled={pending || !dirty}>
+          <Save className="size-4" />
+          {pending ? "Publishing…" : "Publish changes"}
+        </Button>
       </div>
     </div>
   );
