@@ -71,12 +71,37 @@ function closePglite() {
     .finally(() => process.exit(0));
 }
 
-// Creates the settings table on first use, so a fresh database works out of
-// the box without a separate migration step.
+// Creates the tables on first use, so a fresh database works out of the box
+// without a separate migration step.
 function bootstrap(db: Db) {
   return db
     .execute(
       sql`CREATE TABLE IF NOT EXISTS store_settings (id integer PRIMARY KEY, content jsonb NOT NULL)`,
+    )
+    .then(() =>
+      db.execute(
+        sql`CREATE TABLE IF NOT EXISTS enquiries (id serial PRIMARY KEY, name text NOT NULL, contact text NOT NULL, message text NOT NULL, status text NOT NULL DEFAULT 'new', created_at timestamptz NOT NULL DEFAULT now())`,
+      ),
+    )
+    .then(() =>
+      db.execute(
+        sql`CREATE TABLE IF NOT EXISTS leads (id serial PRIMARY KEY, kind text NOT NULL, items text NOT NULL, total text NOT NULL, status text NOT NULL DEFAULT 'new', created_at timestamptz NOT NULL DEFAULT now())`,
+      ),
+    )
+    .then(() =>
+      db.execute(
+        sql`CREATE TABLE IF NOT EXISTS staff (id serial PRIMARY KEY, name text NOT NULL, role text NOT NULL, phone text NOT NULL DEFAULT '', email text NOT NULL DEFAULT '', active boolean NOT NULL DEFAULT true, created_at timestamptz NOT NULL DEFAULT now())`,
+      ),
+    )
+    .then(() =>
+      db.execute(
+        sql`CREATE TABLE IF NOT EXISTS activity_log (id serial PRIMARY KEY, type text NOT NULL, detail text NOT NULL, created_at timestamptz NOT NULL DEFAULT now())`,
+      ),
+    )
+    .then(() =>
+      db.execute(
+        sql`CREATE TABLE IF NOT EXISTS admin_auth (id integer PRIMARY KEY, pw_hash text NOT NULL)`,
+      ),
     )
     .then(() => db);
 }

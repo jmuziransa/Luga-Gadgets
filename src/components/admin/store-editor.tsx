@@ -1,43 +1,9 @@
 "use client";
 import { useState, useTransition } from "react";
-import { type Store, type Product, policies, categories } from "../catalog";
-import { login, logout, save } from "./actions";
-export default function Editor({ store }: { store: Store | null }) {
-  const [error, setError] = useState("");
-  const [busy, start] = useTransition();
-  return (
-    <main className="admin">
-      <a className="brand" href="/">
-        <img src="/luga.svg" alt="" />
-        Luga&nbsp;<span>Gadgets</span>
-      </a>
-      {store ? (
-        <Form store={store} />
-      ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const value = new FormData(e.currentTarget).get("password");
-            start(async () => {
-              if (!(await login(String(value))))
-                setError("Incorrect admin password.");
-            });
-          }}
-        >
-          <h1>Admin sign in</h1>
-          <label>
-            Password
-            <input type="password" name="password" required />
-          </label>
-          <p>{error}</p>
-          <button className="primary" disabled={busy}>
-            {busy ? "Signing in…" : "Sign in"}
-          </button>
-        </form>
-      )}
-    </main>
-  );
-}
+import { type Store, type Product, policies, categories } from "@/app/catalog";
+import { save } from "@/app/admin/actions";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 const empty = (): Product => ({
   id: crypto.randomUUID(),
   name: "",
@@ -49,77 +15,29 @@ const empty = (): Product => ({
   hidden: false,
   variants: [{ colour: "", size: "", ugx: 0, stock: 0 }],
 });
-function Form({ store }: { store: Store }) {
+
+// Full store editor: products, policies and store settings, embedded in the
+// dashboard. Publishing writes to the database and refreshes the site.
+export default function StoreEditor({ store }: { store: Store }) {
   const [draft, set] = useState(store),
-    [tab, choose] = useState("Policies"),
     [message, notify] = useState("");
   const [pending, start] = useTransition();
+
   function patch(change: Partial<Store>) {
     set({ ...draft, ...change });
     notify("Unpublished changes");
   }
+
   return (
-    <>
-      <div className="row">
-        <h1>Store admin</h1>
-        <button onClick={() => logout()}>Sign out</button>
-      </div>
-      <div className="filters">
-        {["Policies", "Products", "Settings"].map((t) => (
-          <button
-            key={t}
-            className={tab === t ? "selected" : ""}
-            onClick={() => choose(t)}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-      {tab === "Policies" ? (
-        Object.entries(policies).map(([id, title]) => (
-          <label key={id}>
-            {title}
-            <textarea
-              rows={6}
-              value={draft.policies[id]}
-              onChange={(e) =>
-                patch({ policies: { ...draft.policies, [id]: e.target.value } })
-              }
-            />
-          </label>
-        ))
-      ) : tab === "Settings" ? (
-        <>
-          <label>
-            WhatsApp number with country code
-            <input
-              placeholder="256…"
-              value={draft.phone}
-              onChange={(e) =>
-                patch({ phone: e.target.value.replace(/[\s+-]/g, "") })
-              }
-            />
-            <small>
-              Leave blank to open the WhatsApp recipient picker instead of a
-              direct chat.
-            </small>
-          </label>
-          <label>
-            Order email address
-            <input
-              type="email"
-              placeholder="orders@example.com"
-              value={draft.email}
-              onChange={(e) => patch({ email: e.target.value.trim() })}
-            />
-            <small>
-              Used for the “Order by Email” button in the shopping bag. Leave
-              blank to hide it.
-            </small>
-          </label>
-        </>
-      ) : (
-        <>
+    <div className="admin">
+      <Tabs defaultValue="Products">
+        <TabsList className="w-full max-w-md">
+          <TabsTrigger value="Products">Products</TabsTrigger>
+          <TabsTrigger value="Policies">Policies</TabsTrigger>
+          <TabsTrigger value="Settings">Settings</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="Products">
           <button
             className="primary"
             onClick={() => patch({ products: [empty(), ...draft.products] })}
@@ -154,7 +72,12 @@ function Form({ store }: { store: Store }) {
                 <summary>
                   {p.name || "New product"}{" "}
                   <small>
-                    · {p.hidden ? "Hidden" : p.featured ? "Featured" : "Published"}
+                    ·{" "}
+                    {p.hidden
+                      ? "Hidden"
+                      : p.featured
+                        ? "Featured"
+                        : "Published"}
                   </small>
                 </summary>
                 <label>
@@ -244,7 +167,9 @@ function Form({ store }: { store: Store }) {
                         <input
                           value={v.size}
                           placeholder="128 GB"
-                          onChange={(e) => changeVariant(n, "size", e.target.value)}
+                          onChange={(e) =>
+                            changeVariant(n, "size", e.target.value)
+                          }
                         />
                       </label>
                       <label>
@@ -316,8 +241,54 @@ function Form({ store }: { store: Store }) {
               </details>
             );
           })}
-        </>
-      )}
+        </TabsContent>
+
+        <TabsContent value="Policies">
+          {Object.entries(policies).map(([id, title]) => (
+            <label key={id}>
+              {title}
+              <textarea
+                rows={6}
+                value={draft.policies[id]}
+                onChange={(e) =>
+                  patch({ policies: { ...draft.policies, [id]: e.target.value } })
+                }
+              />
+            </label>
+          ))}
+        </TabsContent>
+
+        <TabsContent value="Settings">
+          <label>
+            WhatsApp number with country code
+            <input
+              placeholder="256…"
+              value={draft.phone}
+              onChange={(e) =>
+                patch({ phone: e.target.value.replace(/[\s+-]/g, "") })
+              }
+            />
+            <small>
+              Leave blank to open the WhatsApp recipient picker instead of a
+              direct chat.
+            </small>
+          </label>
+          <label>
+            Order email address
+            <input
+              type="email"
+              placeholder="orders@example.com"
+              value={draft.email}
+              onChange={(e) => patch({ email: e.target.value.trim() })}
+            />
+            <small>
+              Used for the “Order by Email” button in the shopping bag. Leave
+              blank to hide it.
+            </small>
+          </label>
+        </TabsContent>
+      </Tabs>
+
       <div className="publish row">
         <span role="status">{message}</span>
         <button
@@ -336,6 +307,6 @@ function Form({ store }: { store: Store }) {
           {pending ? "Saving…" : "Publish changes"}
         </button>
       </div>
-    </>
+    </div>
   );
 }

@@ -1,3 +1,30 @@
+/* Layer order: storefront base styles first, then Tailwind theme and
+   utilities — so dashboard utilities always override storefront defaults
+   while the storefront itself renders exactly as before. */
+@layer base, theme, utilities;
+/* Tailwind utility layer for the admin dashboard and new components.
+   Imported WITHOUT preflight (the reset) so the storefront's existing
+   styling is untouched. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@theme {
+  /* Luga brand palette — the storefront tokens reused as utilities. */
+  --color-brand: #0767eb;
+  --color-brand-deep: #0b3a78;
+  --color-ink: #101a2e;
+  --color-muted: #737d8e;
+  --color-line: #edf0f6;
+  --color-canvas: #f7f9fe;
+  --color-good: #16a34a;
+  --color-bad: #e5484d;
+  --color-magenta: #e459c6;
+  --color-violet: #9b7bf0;
+  --color-teal: #4ecca3;
+  --radius-card: 16px;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope Variable", "Inter Variable", sans-serif;
+}
+@layer base {
 * {
   box-sizing: border-box;
 }
@@ -43,26 +70,36 @@ svg,
 img {
   display: block;
 }
-h1,
-h2,
-h3,
-.brand,
-strong {
+/* Storefront element rules are scoped under .storefront so they never leak
+   into the admin dashboard markup that shares element names (nav, h1…). */
+.storefront h1,
+.storefront h2,
+.storefront h3,
+.storefront strong,
+.admin h1,
+.admin h2,
+.admin h3,
+.admin strong,
+.brand {
   font-family: "Manrope Variable", sans-serif;
   font-weight: 800;
   letter-spacing: -0.045em;
 }
-h1 {
+.storefront h1,
+.admin h1 {
   font-size: clamp(32px, 4vw, 50px);
 }
-h2 {
+.storefront h2,
+.admin h2 {
   font-size: clamp(28px, 3vw, 40px);
   margin: 0;
 }
-h3 {
+.storefront h3,
+.admin h3 {
   font-size: 21px;
 }
-p {
+.storefront p,
+.admin p {
   line-height: 1.7;
   color: #41516f;
 }
@@ -76,7 +113,7 @@ p {
 .top .row > div,
 .top label,
 .tools,
-nav,
+.storefront nav,
 .buy,
 .primary,
 .controls,
@@ -117,11 +154,11 @@ nav,
   cursor: pointer;
   color: black;
 }
-header {
+.storefront header {
   border-bottom: 1px solid #eef1f5;
   background: white;
 }
-header .row {
+.storefront header .row {
   height: 83px;
   position: relative;
 }
@@ -135,20 +172,20 @@ header .row {
   margin-right: 9px;
 }
 .brand span,
-h1 span {
+.storefront h1 span {
   color: var(--blue);
 }
-nav {
+.storefront nav {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
   gap: 42px;
 }
-nav a {
+.storefront nav a {
   padding: 10px 0;
   border-bottom: 2px solid transparent;
 }
-nav .current {
+.storefront nav .current {
   color: var(--blue);
   border-color: currentColor;
 }
@@ -497,26 +534,26 @@ article small,
   background: var(--blue);
   color: white;
 }
-footer {
+.storefront footer {
   background: #f2f7ff;
   padding: 56px 0;
 }
-footer .wrap {
+.storefront footer .wrap {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1.2fr;
   gap: 28px;
 }
-footer .wrap > div,
+.storefront footer .wrap > div,
 .menu {
   display: flex;
   flex-direction: column;
   gap: 15px;
   align-items: flex-start;
 }
-footer p {
+.storefront footer p {
   margin: 0;
 }
-footer b,
+.storefront footer b,
 .menu b {
   font-size: 17px;
   margin-bottom: 6px;
@@ -529,20 +566,22 @@ footer b,
   display: flex;
   justify-content: flex-end;
 }
-aside {
+/* The storefront drawer. Scoped to .overlay so it never collides with the
+   admin dashboard's own <aside> sidebar. */
+.overlay aside {
   height: 100%;
   width: min(100%, 450px);
   background: white;
   padding: 30px;
   overflow: auto;
 }
-aside h2 {
+.overlay aside h2 {
   font-size: 27px;
 }
-aside > .row:first-child {
+.overlay aside > .row:first-child {
   margin-bottom: 28px;
 }
-aside .primary,
+.overlay aside .primary,
 .document .disabled,
 .document .green {
   width: 100%;
@@ -645,11 +684,16 @@ textarea,
   background: white;
   border-top: 1px solid #e0e9f5;
 }
+/* The store editor embedded in the admin dashboard: same styles, tighter
+   spacing so it fits the dashboard content area. */
+.dashboard .admin {
+  padding: 10px 0 120px;
+}
 .publish button {
   flex-shrink: 0;
 }
 @media (max-width: 920px) {
-  nav {
+  .storefront nav {
     gap: 20px;
   }
   .tools {
@@ -671,7 +715,7 @@ textarea,
   .grid {
     grid-template-columns: repeat(3, 1fr);
   }
-  footer .wrap {
+  .storefront footer .wrap {
     grid-template-columns: 1fr 1fr;
   }
   .wrap {
@@ -679,7 +723,7 @@ textarea,
   }
 }
 @media (max-width: 760px) {
-  nav {
+  .storefront nav {
     display: none;
   }
   .top {
@@ -688,7 +732,7 @@ textarea,
   .top .row {
     height: 32px;
   }
-  header .row {
+  .storefront header .row {
     height: 68px;
   }
   .tools {
@@ -821,15 +865,15 @@ textarea,
     width: 46px;
     height: 46px;
   }
-  footer {
+  .storefront footer {
     font-size: 13px;
   }
-  footer .wrap {
+  .storefront footer .wrap {
     gap: 30px 8px;
   }
   .document,
   .admin,
-  aside {
+  .overlay aside {
     padding: 24px 18px;
   }
   .publish button {
@@ -1139,4 +1183,5 @@ textarea,
   .specs dt {
     min-width: 0;
   }
+}
 }
