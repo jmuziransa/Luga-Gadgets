@@ -1,17 +1,25 @@
 "use client";
+import type { Product } from "@/app/catalog";
 import { Mail, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useStore } from "./context";
 import { methods, methodInfo } from "./helpers";
+import { keyOf } from "./helpers";
 import { WhatsApp } from "./icons";
 import { captureLead } from "@/lib/actions";
 
 // The shopping bag: line items, totals and the WhatsApp / email order links.
 // Used by both the bag drawer and the /cart page.
 export default function CartBody() {
-  const { inBag, bag, cart, money, total, method, setMethod, order, email } =
+  const { open, pick, inBag, bag, cart, money, total, method, setMethod, order, email } =
     useStore();
   const items = inBag.map((o) => `${bag[o.key]} × ${o.name}`).join("\n");
   const totalText = money(total);
+  function view(p: Product, key: string) {
+    open(p);
+    const variant = p.variants.find((v) => keyOf(p, v) === key);
+    if (variant) pick(variant);
+  }
+
   if (!inBag.length)
     return (
       <div className="empty">
@@ -25,9 +33,13 @@ export default function CartBody() {
       <div>
         {inBag.map((o) => (
           <div className="line" key={o.key}>
-            <img src={o.p.image} alt="" />
+            <button className="peek" aria-label={`View ${o.name}`} onClick={() => view(o.p, o.key)}>
+              <img src={o.p.image} alt="" />
+            </button>
             <div>
-              <b>{o.name}</b>
+              <button className="peek" onClick={() => view(o.p, o.key)}>
+                <b>{o.name}</b>
+              </button>
               <p>{money(o.price * bag[o.key])}</p>
               <div className="quantity">
                 <button

@@ -22,6 +22,7 @@ export default function Drawers() {
     search,
     count,
     item,
+    choice,
     money,
     open,
   } = useStore();
@@ -69,7 +70,7 @@ export default function Drawers() {
             </button>
           </>
         ) : panel === "menu" ? (
-          <div className="menu">
+          <div className="menu" onClick={(e) => (e.target as HTMLElement).closest("a") && show("")}>
             {Object.entries(navigation).map(([k, v]) => (
               <Link key={k} href={path(k)}>
                 {v}
@@ -122,7 +123,7 @@ export default function Drawers() {
             )}
           </>
         ) : (
-          item && <ProductDetail key={item.id} item={item} />
+          item && <ProductDetail key={item.id} item={item} initial={choice} />
         )}
       </aside>
     </div>

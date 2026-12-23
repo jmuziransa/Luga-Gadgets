@@ -16,7 +16,6 @@ import {
   Settings,
   ShoppingBag,
   Store,
-  Users,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -33,21 +32,21 @@ import {
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
+type Found = { id: string; name: string };
+
 const menu: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/admin", label: "Overview", icon: LayoutDashboard },
+  { href: "/admin/store", label: "Store", icon: Store },
   { href: "/admin/enquiries", label: "Enquiries", icon: Mail },
   { href: "/admin/leads", label: "Leads", icon: ShoppingBag },
-  { href: "/admin/staff", label: "Staff", icon: Users },
-  { href: "/admin/store", label: "Store", icon: Store },
 ];
 
 const titles: Record<string, string> = {
   "/admin": "Dashboard",
   "/admin/enquiries": "Contact Enquiries",
   "/admin/leads": "Leads",
-  "/admin/staff": "Staff",
   "/admin/activity": "Website Activity",
-  "/admin/store": "Store Management",
+  "/admin/store": "Store",
   "/admin/settings": "Account Settings",
 };
 
@@ -57,8 +56,10 @@ const help = "https://wa.me/256779238211?text=" +
 export default function DashboardShell({
   children,
   newEnquiries,
+  products,
 }: {
   children: ReactNode;
+  products: Found[];
   newEnquiries: number;
 }) {
   const pathname = usePathname();
@@ -74,7 +75,7 @@ export default function DashboardShell({
     <div className="min-h-screen bg-gradient-to-br from-[#e3e7f5] via-[#eef1f9] to-[#f7f9fc] p-3 sm:p-5 lg:p-7">
       <div className="mx-auto flex max-w-[1440px] gap-4 lg:gap-5">
         {/* Sidebar (desktop) */}
-        <Sidebar newEnquiries={newEnquiries} className="hidden lg:flex" />
+        <Sidebar products={products} newEnquiries={newEnquiries} className="hidden lg:flex" />
 
         {/* Mobile navigation drawer */}
         <AnimatePresence>
@@ -93,9 +94,9 @@ export default function DashboardShell({
                 animate={{ x: 0 }}
                 exit={{ x: -300 }}
                 transition={{ type: "tween", duration: 0.25, ease: "easeOut" }}
-                onClick={() => setMobileNav(false)}
+                onClick={(e) => (e.target as HTMLElement).closest("a") && setMobileNav(false)}
               >
-                <Sidebar newEnquiries={newEnquiries} className="flex" />
+                <Sidebar products={products} newEnquiries={newEnquiries} className="flex" />
               </motion.div>
             </>
           )}
@@ -176,7 +177,7 @@ export default function DashboardShell({
           </div>
 
           {/* Page content with a soft transition between sections */}
-          <main className="pb-6">
+          <main className="admin-main pb-6">
             <motion.div
               key={pathname}
               initial={{ opacity: 0, y: 14 }}
@@ -195,7 +196,9 @@ export default function DashboardShell({
 function Sidebar({
   className,
   newEnquiries,
+  products,
 }: {
+  products: Found[];
   className?: string;
   newEnquiries: number;
 }) {
@@ -239,6 +242,15 @@ function Sidebar({
       </div>
 
       <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+        {q &&
+          products
+            .filter((p) => p.name.toLowerCase().includes(q))
+            .slice(0, 8)
+            .map((p) => (
+              <SidebarLink key={p.id} href={`/admin/store/product/${encodeURIComponent(p.id)}`} label={p.name} active={false}>
+                <Search className="size-4" />
+              </SidebarLink>
+            ))}
         <p className="px-2 pb-1 text-[10px] font-bold uppercase tracking-widest text-muted">
           Menu
         </p>

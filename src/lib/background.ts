@@ -3,7 +3,7 @@ export function removeBackground(px: Uint8ClampedArray, w: number, h: number) {
   const edge: number[] = [];
   for (let x = 0; x < w; x++) edge.push(x, (h - 1) * w + x);
   for (let y = 0; y < h; y++) edge.push(y * w, y * w + w - 1);
-  if (edge.filter((i) => px[i * 4 + 3] < 16).length > edge.length / 2) return false;
+  if (edge.filter((i) => px[i * 4 + 3] < 16).length > edge.length / 20) return false; // already transparent
   const bg = [0, 1, 2].map((c) => edge.map((i) => px[i * 4 + c]).sort((a, b) => a - b)[edge.length >> 1]);
   const diff = (i: number) => Math.max(...bg.map((v, c) => Math.abs(px[i * 4 + c] - v)));
   const limit = Math.min(...bg) >= 248 ? 6 : 22; // be gentle with white products

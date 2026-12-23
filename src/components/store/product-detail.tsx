@@ -6,9 +6,9 @@ import { useStore } from "./context";
 import { keyOf } from "./helpers";
 
 // Shared by the slide-over drawer and each product's own page.
-export default function ProductDetail({ item }: { item: Product }) {
+export default function ProductDetail({ item, initial }: { item: Product; initial?: Product["variants"][number] }) {
   const { bag, add, money } = useStore();
-  const [choice, pick] = useState(item.variants.find((v) => v.stock > 0) ?? item.variants[0]);
+  const [choice, pick] = useState(initial ?? item.variants.find((v) => v.stock > 0) ?? item.variants[0]);
   return (
     <>
               <div className="photo">

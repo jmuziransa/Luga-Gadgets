@@ -1197,3 +1197,34 @@ article h3 a {
   color: inherit;
   text-decoration: none;
 }
+.peek {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+/* Cut-out products sit inside their tile instead of filling it. */
+.photo img {
+  padding: 9%;
+  box-sizing: border-box;
+}
+.art img {
+  padding: 4%;
+  box-sizing: border-box;
+}
+/* Admin tables become stacked rows on phones. */
+@media (max-width: 640px) {
+  .admin-main thead {
+    display: none;
+  }
+  .admin-main tr,
+  .admin-main td {
+    display: block;
+    max-width: none;
+  }
+  .admin-main td,
+  .admin-main td * {
+    white-space: normal;
+  }
+}

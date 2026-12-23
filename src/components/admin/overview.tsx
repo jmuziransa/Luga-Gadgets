@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { useEffect, useRef } from "react";
+import { animate, motion } from "motion/react";
 import {
   ArrowRight,
   ChevronRight,
@@ -221,10 +222,28 @@ function Kpi({
           </div>
           <p className="text-[12px] font-semibold text-muted">{title}</p>
           <p className="mt-0.5 truncate text-2xl font-extrabold tracking-tight text-ink">
-            {value}
+            <CountUp value={value} />
           </p>
         </CardContent>
       </Card>
     </motion.div>
   );
+}
+
+function CountUp({ value }: { value: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const match = value.match(/\d[\d,.]*/);
+    if (!match) return;
+    const digits = match[0].split(".")[1]?.length ?? 0;
+    const controls = animate(0, Number(match[0].replace(/,/g, "")), {
+      duration: 0.9,
+      onUpdate: (n) => {
+        const text = n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+        if (ref.current) ref.current.textContent = value.replace(match[0], text);
+      },
+    });
+    return () => controls.stop();
+  }, [value]);
+  return <span ref={ref}>{value}</span>;
 }

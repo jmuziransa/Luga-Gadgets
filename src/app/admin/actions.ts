@@ -9,7 +9,6 @@ import {
   enquiries,
   leads,
   settings,
-  staff,
 } from "@/db/schema";
 import {
   isSafeImageUrl,
@@ -391,52 +390,6 @@ export async function deleteLead(id: number) {
 }
 
 // --- Staff -----------------------------------------------------------------
-
-export async function saveStaff(member: {
-  id?: number;
-  name: string;
-  role: string;
-  phone: string;
-  email: string;
-  active: boolean;
-}) {
-  if (!(await authorized())) return "Session expired. Sign in again.";
-  const name = member.name.trim().slice(0, 60);
-  const role = member.role.trim().slice(0, 40);
-  if (!name || !role) return "Add a name and a role.";
-  const values = {
-    name,
-    role,
-    phone: member.phone.trim().slice(0, 40),
-    email: member.email.trim().slice(0, 80),
-    active: member.active,
-  };
-  const db = await getDb();
-  if (member.id) {
-    await db.update(staff).set(values).where(eq(staff.id, member.id));
-  } else {
-    await db.insert(staff).values(values);
-  }
-  await logActivity("staff", `Staff saved: ${name} (${role})`);
-  revalidatePath("/admin/staff");
-  return `Saved ${name}.`;
-}
-
-export async function toggleStaff(id: number, active: boolean) {
-  if (!(await authorized())) return;
-  const db = await getDb();
-  await db.update(staff).set({ active }).where(eq(staff.id, id));
-  revalidatePath("/admin/staff");
-}
-
-export async function deleteStaff(id: number) {
-  if (!(await authorized())) return;
-  const db = await getDb();
-  await db.delete(staff).where(eq(staff.id, id));
-  revalidatePath("/admin/staff");
-}
-
-// --- Account ---------------------------------------------------------------
 
 export async function changePassword(current: string, next: string) {
   if (!(await authorized())) return "Session expired. Sign in again.";

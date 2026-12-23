@@ -1,3 +1,4 @@
+import { readStore } from "@/app/data";
 import { count, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { enquiries } from "@/db/schema";
@@ -28,7 +29,7 @@ export default async function AdminLayout({
     // The bell badge is optional; leave it at zero if the DB is unavailable.
   }
   return (
-    <DashboardShell newEnquiries={newEnquiries}>
+    <DashboardShell products={(await readStore()).products.map(({ id, name }) => ({ id, name }))} newEnquiries={newEnquiries}>
       {children}
     </DashboardShell>
   );

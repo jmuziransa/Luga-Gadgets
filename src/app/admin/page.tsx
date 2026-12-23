@@ -1,4 +1,4 @@
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { getDb } from "@/db";
 import { enquiries, leads } from "@/db/schema";
 import { authorized, readStore } from "../data";
@@ -57,7 +57,12 @@ export default async function AdminOverview() {
     };
   });
 
-  const weekAgo = days[6].getTime();
+  let totals = [enquiryRows.length, leadRows.length, 0];
+  try {
+    const db = await getDb();
+    totals = await Promise.all([db.$count(enquiries), db.$count(leads), db.$count(enquiries, eq(enquiries.status, "new"))]);
+  } catch {}
+  const weekAgo = days[7].getTime();
   const data: OverviewData = {
     products: live.length,
     hidden,
@@ -67,9 +72,9 @@ export default async function AdminOverview() {
       (stockValue / 3700).toLocaleString("en-US", {
         maximumFractionDigits: 0,
       }),
-    enquiries: enquiryRows.length,
-    newEnquiries: enquiryRows.filter((e) => e.status === "new").length,
-    leads: leadRows.length,
+    enquiries: totals[0],
+    newEnquiries: totals[2],
+    leads: totals[1],
     leadsWeek: leadRows.filter((l) => l.createdAt.getTime() >= weekAgo).length,
     series,
     stockByCategory: store.categories.map((c, i) => ({
