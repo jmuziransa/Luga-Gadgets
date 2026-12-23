@@ -96,12 +96,12 @@ export function StoreProvider({
       const data = JSON.parse(localStorage.luga || "{}");
       // eslint-disable-next-line react-hooks/set-state-in-effect
       cart(data.bag || {});
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+       
       save(data.saved || []);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+       
       change(data.currency || "UGX");
     } catch {}
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+     
     setReady(true);
   }, []);
 

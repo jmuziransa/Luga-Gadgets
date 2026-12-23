@@ -1,5 +1,6 @@
 "use client";
 import { Heart, Plus } from "lucide-react";
+import Link from "next/link";
 import type { Product } from "@/app/catalog";
 import { useStore } from "./context";
 import { keyOf, priced, stocked } from "./helpers";
@@ -18,6 +19,13 @@ export default function ProductCard({
   function fav() {
     save(liked ? saved.filter((id) => id !== product.id) : [...saved, product.id]);
   }
+  const href = `/product/${encodeURIComponent(product.id)}`;
+  // A normal click opens the drawer; new-tab clicks and Google follow the link.
+  function quickView(e: React.MouseEvent) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    open(product);
+  }
   return (
     <article ref={reveal}>
       <button
@@ -31,15 +39,15 @@ export default function ProductCard({
           fill={liked ? "#0767eb" : "none"}
         />
       </button>
-      <button className="photo" onClick={() => open(product)}>
+      <Link className="photo" href={href} onClick={quickView}>
         <img src={product.image} alt={product.name} loading="lazy" decoding="async" />
-      </button>
+      </Link>
       <small>
         {product.category} ·{" "}
         {stocked(product) ? stocked(product) + " in stock" : "Sold out"}
       </small>
       <h3>
-        <button onClick={() => open(product)}>{product.name}</button>
+        <Link href={href} onClick={quickView}>{product.name}</Link>
       </h3>
       <div className="row">
         <b>{money(priced(product))}</b>

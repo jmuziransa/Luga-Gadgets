@@ -83,3 +83,6 @@ Without a `DATABASE_URL`, give the container a writable `DATA_DIR`.
 
 ## Tests
 `npm test`, `npm run typecheck`, `npm run lint`.
+
+## Temporary public link
+Run `npm run preview`, then open the trycloudflare.com address it prints. Errors are saved to `site.log`.

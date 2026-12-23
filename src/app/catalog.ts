@@ -54,7 +54,7 @@ const product = (
   specs,
   featured,
   hidden: false,
-  image: `/${id}.jpg`,
+  image: `/${id}.webp`,
   variants: variants.map(([colour, size, ugx, stock]) => ({
     colour,
     size,
@@ -224,7 +224,10 @@ export type HeroSlide = { id: string; title: string; accent: string; text: strin
 
 export function normalizeStore(value: unknown): Store {
   const titles = (value as Partial<Store> | null)?.policyTitles;
-  return { ...normalizeContent(value), policyTitles: titles, hero: (value as Partial<Store> | null)?.hero };
+  const content = normalizeContent(value);
+  // Saved stores may still point at the old sample photos with white boxes.
+  content.products = content.products.map((p) => ({ ...p, image: p.image.replace(/^\/(phones|pcs|audio|accessories|watch|buds|galaxy|mouse)\.jpg$/, "/$1.webp") }));
+  return { ...content, policyTitles: titles, hero: (value as Partial<Store> | null)?.hero };
 }
 
 function normalizeContent(value: unknown): Store {

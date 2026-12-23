@@ -1190,3 +1190,10 @@ textarea,
 .photo img {
   mix-blend-mode: multiply;
 }
+a.photo {
+  display: block;
+}
+article h3 a {
+  color: inherit;
+  text-decoration: none;
+}

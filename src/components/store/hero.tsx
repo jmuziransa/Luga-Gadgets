@@ -83,7 +83,7 @@ function HeroStage({
         <motion.div
           className="copy"
           key={p.id}
-          initial={{ opacity: 0, y: 16 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: "easeOut" }}
         >
@@ -108,7 +108,7 @@ function HeroStage({
             must not touch the element's transform. */}
         <motion.div
           className="art"
-          initial={{ opacity: 0 }}
+          initial={false}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.7, ease: "easeOut", delay: 0.1 }}
         >

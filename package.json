@@ -2,6 +2,7 @@
   "name": "luga-gadgets",
   "private": true,
   "scripts": {
+    "preview": "bash scripts/preview.sh",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
