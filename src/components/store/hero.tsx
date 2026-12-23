@@ -26,7 +26,7 @@ const categoryIcons: Record<string, LucideIcon> = {
 };
 
 export default function Hero() {
-  const { featured, products, money, open } = useStore();
+  const { featured, products, money, open, store } = useStore();
   const pool = featured.length
     ? featured
     : products.filter((p) => stocked(p) > 0);
@@ -41,9 +41,11 @@ export default function Hero() {
     if (picks.length >= 3) break;
     if (!picks.includes(product)) picks.push(product);
   }
-  if (!picks.length) return null;
+  const chosen = (store.hero ?? []).flatMap((s) => products.filter((p) => p.id === s.id && !p.hidden));
+  const shown = chosen.length ? [...new Set(chosen)] : picks;
+  if (!shown.length) return null;
 
-  return <HeroStage products={picks} money={money} open={open} />;
+  return <HeroStage products={shown} money={money} open={open} />;
 }
 
 function HeroStage({
@@ -60,9 +62,15 @@ function HeroStage({
   const index = slide % products.length;
   const p = products[index];
   const Icon = categoryIcons[p.category] ?? Package;
-  const copy = slides[p.category] ?? {
+  const { store } = useStore();
+  const custom = store.hero?.find((s) => s.id === p.id);
+  const base = slides[p.category] ?? {
     title: [p.category, "Collection."],
     text: p.detail || "Explore the latest from Luga Gadgets.",
+  };
+  const copy = {
+    title: [custom?.title || base.title[0], custom?.accent || base.title[1]],
+    text: custom?.text || base.text,
   };
   useEffect(() => {
     if (paused) return;
@@ -107,7 +115,7 @@ function HeroStage({
           <div className="disc" />
           <div className="orbit" />
           <button key={index} onClick={() => open(p)}>
-            <img alt={p.name} src={p.image} />
+            <img alt={p.name} src={p.image} fetchPriority="high" />
           </button>
         </motion.div>
         {products.length > 1 && (

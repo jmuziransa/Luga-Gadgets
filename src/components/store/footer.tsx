@@ -15,7 +15,10 @@ export function Footer() {
             <img src="/luga.svg" alt="" />
             Luga&nbsp;<span>Gadgets</span>
           </Link>
-          <p>Kampala, Uganda</p>
+          <p>Phones, laptops, audio and accessories in Kampala, Uganda.</p>
+          <p>6-month warranty on phones.</p>
+          <a href={`tel:+${store.phone}`}>+{store.phone}</a>
+          {store.email && <a href={`mailto:${store.email}`}>{store.email}</a>}
         </div>
         <div>
           <b>Explore</b>
@@ -30,7 +33,6 @@ export function Footer() {
           <Link href="/wishlist">Wishlist</Link>
           <Link href="/cart">Cart</Link>
           <a href={contact}>WhatsApp</a>
-          <Link href="/admin">Admin</Link>
         </div>
         <div>
           <b>Policies</b>
@@ -42,8 +44,7 @@ export function Footer() {
         </div>
       </div>
       <div className="wrap disclaimer">
-        Sample prices · USD 1 = UGX 3,700 (indicative). Confirm current prices
-        with Luga Gadgets.
+        © {new Date().getFullYear()} Luga Gadgets. USD prices are estimates at USD 1 = UGX 3,700.
       </div>
     </footer>
   );

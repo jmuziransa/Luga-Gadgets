@@ -19,6 +19,7 @@ import {
   saveProduct,
   uploadProductImage,
 } from "@/app/admin/actions";
+import { prepareImage } from "@/lib/background";
 import { slugifyCategory, type Product } from "@/app/catalog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -57,6 +58,7 @@ export default function ProductEditor({
     null,
   );
   const [uploading, setUploading] = useState(false);
+  const [cut, setCut] = useState(true);
   const [pending, start] = useTransition();
   const originalId = isNew ? undefined : initial.id;
 
@@ -84,11 +86,12 @@ export default function ProductEditor({
     setMessage(null);
     try {
       const form = new FormData();
-      form.append("file", file);
+      const ready = await prepareImage(file, cut);
+      form.append("file", ready.file);
       const result = await uploadProductImage(form);
       if (result.ok) {
         set("image", result.url);
-        setMessage({ ok: true, text: "Image uploaded." });
+        setMessage({ ok: true, text: ready.removed ? "Uploaded, background removed. Save to keep it." : "Uploaded. Save to keep it." });
       } else {
         setMessage({ ok: false, text: result.message });
       }
@@ -420,6 +423,10 @@ export default function ProductEditor({
                   placeholder="/phones.jpg or https://…"
                 />
               </Label>
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={cut} onChange={(e) => setCut(e.target.checked)} />
+                Remove plain backgrounds from uploads
+              </label>
               <input
                 ref={fileRef}
                 type="file"

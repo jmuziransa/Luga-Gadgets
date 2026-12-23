@@ -75,3 +75,11 @@ Without a `DATABASE_URL`, give the container a writable `DATA_DIR`.
 - Changing the admin password signs out all sessions.
 - Rate limits are per server instance.
 - The `backup` branch holds the code from before this hardening pass.
+
+## Getting on Google
+1. Set `SITE_URL` to your live https address.
+2. Add the site in Google Search Console, put its HTML tag code in `GOOGLE_SITE_VERIFICATION`, redeploy and verify.
+3. Submit `/sitemap.xml`, then request indexing for the home page.
+
+## Tests
+`npm test`, `npm run typecheck`, `npm run lint`.

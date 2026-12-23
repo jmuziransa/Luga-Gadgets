@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import FrontPage from "./front-page";
 import CategoriesPanel from "./categories-panel";
 
 // Store management: category/product management lives on dedicated pages while
@@ -26,6 +27,7 @@ export default function StoreEditor({ store }: { store: Store }) {
   const [email, setEmail] = useState(store.email);
   const [draftPolicies, setDraftPolicies] = useState(store.policies);
   const [titles, setTitles] = useState(store.policyTitles ?? {});
+  const [hero, setHero] = useState(store.hero ?? []);
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
@@ -39,6 +41,7 @@ export default function StoreEditor({ store }: { store: Store }) {
           email: email.trim(),
           policies: draftPolicies,
           policyTitles: titles,
+          hero,
         });
         setMessage(result);
         if (result === "Changes published.") {
@@ -57,6 +60,7 @@ export default function StoreEditor({ store }: { store: Store }) {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <TabsList>
             <TabsTrigger value="Products">Products</TabsTrigger>
+            <TabsTrigger value="Front">Front page</TabsTrigger>
             <TabsTrigger value="Policies">Policies</TabsTrigger>
             <TabsTrigger value="Settings">Settings</TabsTrigger>
           </TabsList>
@@ -83,6 +87,11 @@ export default function StoreEditor({ store }: { store: Store }) {
 
         <TabsContent value="Products">
           <CategoriesPanel store={store} />
+        </TabsContent>
+
+        <TabsContent value="Front">
+          <p className="mb-3 text-sm text-muted-foreground">Choose the large products at the top of the home page, then publish.</p>
+          <FrontPage products={store.products} value={hero} onChange={(next) => { setHero(next); setDirty(true); setMessage(""); }} />
         </TabsContent>
 
         <TabsContent value="Policies">

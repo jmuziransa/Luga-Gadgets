@@ -35,6 +35,7 @@ export type Store = {
   categories: string[];
   policies: Record<string, string>;
   policyTitles?: Record<string, string>;
+  hero?: HeroSlide[];
   products: Product[];
 };
 const product = (
@@ -219,9 +220,11 @@ export function isSafeImageUrl(url: string) {
 // Repairs older or malformed stored content so every consumer can rely on the
 // full Store shape (in particular, stores saved before categories were
 // editable do not have a `categories` field yet).
+export type HeroSlide = { id: string; title: string; accent: string; text: string };
+
 export function normalizeStore(value: unknown): Store {
   const titles = (value as Partial<Store> | null)?.policyTitles;
-  return { ...normalizeContent(value), policyTitles: titles };
+  return { ...normalizeContent(value), policyTitles: titles, hero: (value as Partial<Store> | null)?.hero };
 }
 
 function normalizeContent(value: unknown): Store {

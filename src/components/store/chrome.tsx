@@ -62,7 +62,7 @@ export function Header() {
           </Link>
           <button aria-label="Shopping bag" onClick={() => show("bag")}>
             <ShoppingBag />
-            <i>{count}</i>
+            {count > 0 && <i>{count}</i>}
           </button>
           <button aria-label="Menu" onClick={() => show("menu")}>
             <Menu />

@@ -32,7 +32,7 @@ export default function ProductCard({
         />
       </button>
       <button className="photo" onClick={() => open(product)}>
-        <img src={product.image} alt={product.name} />
+        <img src={product.image} alt={product.name} loading="lazy" decoding="async" />
       </button>
       <small>
         {product.category} ·{" "}

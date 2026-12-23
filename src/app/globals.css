@@ -1185,3 +1185,8 @@ textarea,
   }
 }
 }
+
+/* White product photos blend into the light cards. */
+.photo img {
+  mix-blend-mode: multiply;
+}

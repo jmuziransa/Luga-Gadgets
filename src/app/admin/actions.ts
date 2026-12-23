@@ -123,6 +123,10 @@ function sanitizeStore(content: Store): { store?: Store; error?: string } {
         Object.keys(policies).map((k) => [k, String(content.policies[k]).trim()]),
       ),
       products,
+      hero: (Array.isArray(content.hero) ? content.hero : [])
+        .filter((s) => s && ids.has(s.id))
+        .slice(0, 3)
+        .map((s) => ({ id: s.id, title: str(s.title, 40), accent: str(s.accent, 40), text: str(s.text, 160) })),
       policyTitles: Object.fromEntries(
         Object.entries(policies).map(([k, v]) => [k, str(content.policyTitles?.[k], 80) || v]),
       ),
@@ -179,6 +183,7 @@ export async function save(content: Store) {
     email: content.email,
     policies: content.policies,
     policyTitles: content.policyTitles,
+    hero: content.hero,
   });
   if (!result.store) return result.error || "Please check the store details.";
   await writeStore(result.store);
