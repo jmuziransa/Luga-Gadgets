@@ -5,6 +5,20 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // PGlite ships a WASM build; keep it as a runtime dependency, not bundled.
   serverExternalPackages: ["@electric-sql/pglite"],
+  poweredByHeader: false,
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'self' https://*.space-z.ai" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
   experimental: {
     // The z.ai preview proxy serves the site on preview-chat-*.space-z.ai but
     // forwards requests with a different x-forwarded-host (ws-*.fcapp.run).

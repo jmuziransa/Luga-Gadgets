@@ -9,7 +9,7 @@ export default function PolicyBody({ page }: { page: string }) {
   const reveal = useReveal<HTMLParagraphElement>();
   return (
     <main className="document">
-      <h1>{policies[page]}</h1>
+      <h1>{store.policyTitles?.[page] || policies[page]}</h1>
       <p ref={reveal}>{store.policies[page]}</p>
     </main>
   );

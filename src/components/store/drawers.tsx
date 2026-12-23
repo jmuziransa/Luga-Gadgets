@@ -86,7 +86,7 @@ export default function Drawers() {
             <b>Policies</b>
             {Object.entries(policies).map(([k, v]) => (
               <Link key={k} href={path(k)}>
-                {v}
+                {store.policyTitles?.[k] || v}
               </Link>
             ))}
           </div>

@@ -6,7 +6,7 @@ import { navigation, path } from "./helpers";
 import { WhatsApp } from "./icons";
 
 export function Footer() {
-  const { contact } = useStore();
+  const { contact, store } = useStore();
   return (
     <footer>
       <div className="wrap">
@@ -36,7 +36,7 @@ export function Footer() {
           <b>Policies</b>
           {Object.entries(policies).map(([key, title]) => (
             <Link key={key} href={path(key)}>
-              {title}
+              {store.policyTitles?.[key] || title}
             </Link>
           ))}
         </div>

@@ -21,6 +21,7 @@ import {
 import { authorized, matches, readStore, token } from "../data";
 import { logActivity } from "@/lib/activity";
 import { hashPassword, verifyPassword } from "@/lib/password";
+import { allow } from "@/lib/limit";
 import { saveUploadedImage } from "@/lib/uploads";
 
 export type ActionResult = { ok: boolean; message: string };
@@ -122,11 +123,15 @@ function sanitizeStore(content: Store): { store?: Store; error?: string } {
         Object.keys(policies).map((k) => [k, String(content.policies[k]).trim()]),
       ),
       products,
+      policyTitles: Object.fromEntries(
+        Object.entries(policies).map(([k, v]) => [k, str(content.policyTitles?.[k], 80) || v]),
+      ),
     },
   };
 }
 
 export async function login(password: string) {
+  if (!(await allow("login", 8))) return false;
   let ok = false;
   try {
     const db = await getDb();
@@ -137,16 +142,14 @@ export async function login(password: string) {
       : !!process.env.ADMIN_PASSWORD &&
         matches(password, process.env.ADMIN_PASSWORD);
   } catch {
-    ok =
-      !!process.env.ADMIN_PASSWORD &&
-      matches(password, process.env.ADMIN_PASSWORD);
+    ok = false; // never fall back to the old password on a DB error
   }
   if (!ok) {
     await new Promise((r) => setTimeout(r, 800));
     return false;
   }
   const time = String(Date.now() + 28800000);
-  (await cookies()).set("luga_admin", time + "." + token(time), {
+  (await cookies()).set("luga_admin", time + "." + (await token(time)), {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
@@ -175,6 +178,7 @@ export async function save(content: Store) {
     phone: content.phone,
     email: content.email,
     policies: content.policies,
+    policyTitles: content.policyTitles,
   });
   if (!result.store) return result.error || "Please check the store details.";
   await writeStore(result.store);

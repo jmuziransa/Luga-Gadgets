@@ -34,6 +34,7 @@ export type Store = {
   email: string;
   categories: string[];
   policies: Record<string, string>;
+  policyTitles?: Record<string, string>;
   products: Product[];
 };
 const product = (
@@ -219,6 +220,11 @@ export function isSafeImageUrl(url: string) {
 // full Store shape (in particular, stores saved before categories were
 // editable do not have a `categories` field yet).
 export function normalizeStore(value: unknown): Store {
+  const titles = (value as Partial<Store> | null)?.policyTitles;
+  return { ...normalizeContent(value), policyTitles: titles };
+}
+
+function normalizeContent(value: unknown): Store {
   const raw =
     value && typeof value === "object" ? (value as Partial<Store>) : {};
   const seen = new Set<string>();

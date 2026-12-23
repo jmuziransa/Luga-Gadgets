@@ -63,3 +63,15 @@ cd .next/standalone && node server.js
 
 Set `ADMIN_PASSWORD` (and optionally `DATABASE_URL`) in the environment.
 Without a `DATABASE_URL`, give the container a writable `DATA_DIR`.
+
+## Store rules
+- Ordering is by WhatsApp or email from the shopping bag. There is no checkout page; the button reads “Coming soon”.
+- No compare, order tracking or customer account pages.
+- Warranty: 6 months, phones only.
+- Policy page titles and text are edited in Admin → Store → Policies.
+
+## Production notes
+- Set `ADMIN_PASSWORD` (long and random) and `DATABASE_URL`. Back up the database.
+- Changing the admin password signs out all sessions.
+- Rate limits are per server instance.
+- The `backup` branch holds the code from before this hardening pass.

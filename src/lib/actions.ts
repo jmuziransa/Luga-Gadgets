@@ -1,6 +1,7 @@
 "use server";
 import { getDb } from "@/db";
 import { enquiries, leads } from "@/db/schema";
+import { allow } from "./limit";
 import { logActivity } from "./activity";
 
 // Saves a contact-form enquiry for the admin dashboard. Returns true when the
@@ -10,6 +11,7 @@ export async function createEnquiry(form: FormData) {
   const contact = String(form.get("contact") || "").trim().slice(0, 80);
   const message = String(form.get("message") || "").trim().slice(0, 2000);
   if (!name || !contact || !message) return false;
+  if (!(await allow("enquiry", 5))) return false;
   try {
     const db = await getDb();
     await db.insert(enquiries).values({ name, contact, message });
@@ -29,7 +31,7 @@ export async function captureLead(info: {
 }) {
   const kind = info.kind === "email" ? "email" : "whatsapp";
   const items = (info.items || "").trim().slice(0, 2000);
-  if (!items) return;
+  if (!items || !(await allow("lead", 20))) return;
   try {
     const db = await getDb();
     await db.insert(leads).values({

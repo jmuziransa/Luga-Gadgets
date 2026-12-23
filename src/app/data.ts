@@ -1,5 +1,5 @@
 import { getDb } from "@/db";
-import { settings } from "@/db/schema";
+import { adminAuth, settings } from "@/db/schema";
 import { initial, normalizeStore } from "./catalog";
 import { cookies } from "next/headers";
 import { createHmac, timingSafeEqual } from "node:crypto";
@@ -13,8 +13,10 @@ export async function readStore() {
     return initial;
   }
 }
-export function token(time: string) {
-  return createHmac("sha256", process.env.ADMIN_PASSWORD!)
+export async function token(time: string) {
+  const db = await getDb();
+  const row = (await db.select().from(adminAuth).limit(1))[0];
+  return createHmac("sha256", process.env.ADMIN_PASSWORD! + (row?.pwHash ?? ""))
     .update("luga:" + time)
     .digest("hex");
 }
@@ -30,6 +32,6 @@ export async function authorized() {
   return (
     !!process.env.ADMIN_PASSWORD &&
     Number(time) > Date.now() &&
-    matches(token(time), signature || "")
+    matches(await token(time).catch(() => ""), signature || "")
   );
 }

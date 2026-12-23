@@ -25,6 +25,7 @@ export default function StoreEditor({ store }: { store: Store }) {
   const [phone, setPhone] = useState(store.phone);
   const [email, setEmail] = useState(store.email);
   const [draftPolicies, setDraftPolicies] = useState(store.policies);
+  const [titles, setTitles] = useState(store.policyTitles ?? {});
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
@@ -37,6 +38,7 @@ export default function StoreEditor({ store }: { store: Store }) {
           phone: phone.replace(/[\s+-]/g, ""),
           email: email.trim(),
           policies: draftPolicies,
+          policyTitles: titles,
         });
         setMessage(result);
         if (result === "Changes published.") {
@@ -95,6 +97,16 @@ export default function StoreEditor({ store }: { store: Store }) {
               {Object.entries(policies).map(([id, title]) => (
                 <Label key={id} className="gap-2">
                   {title}
+                  <Input
+                    aria-label={`${title} page title`}
+                    maxLength={80}
+                    value={titles[id] ?? title}
+                    onChange={(e) => {
+                      setDirty(true);
+                      setMessage("");
+                      setTitles({ ...titles, [id]: e.target.value });
+                    }}
+                  />
                   <Textarea
                     rows={6}
                     value={draftPolicies[id] ?? ""}
