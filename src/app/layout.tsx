@@ -5,14 +5,17 @@ import "./globals.css";
 const title = "Luga Gadgets | Phones, Laptops & Audio in Kampala";
 const description = "Shop phones, laptops, audio and accessories in Uganda. Order on WhatsApp, with free delivery in Kampala.";
 
-export const metadata = {
-  metadataBase: new URL(siteUrl),
+export async function generateMetadata() {
+  return {
+  metadataBase: new URL(await siteUrl()),
   title: { default: title, template: "%s | Luga Gadgets" },
   description,
-  openGraph: { title, description, siteName: "Luga Gadgets", locale: "en_UG", type: "website", images: ["/phones.jpg"] },
+  openGraph: { title, description, siteName: "Luga Gadgets", locale: "en_UG", type: "website", images: [{ url: "/og.jpg", width: 1200, height: 630, alt: title }] },
+  twitter: { card: "summary_large_image" as const },
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
   icons: { icon: "/luga.svg" },
-};
+  };
+}
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">

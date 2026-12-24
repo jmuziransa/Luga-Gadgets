@@ -18,7 +18,7 @@ export async function generateMetadata(props: Props) {
     title: p.name,
     description,
     alternates: { canonical: `/product/${encodeURIComponent(p.id)}` },
-    openGraph: { title: p.name, description, images: [p.image] },
+    openGraph: { title: p.name, description, images: [{ url: `/og/${encodeURIComponent(p.id)}`, width: 1200, height: 630 }] },
   };
 }
 
@@ -31,7 +31,7 @@ export default async function Page(props: Props) {
     "@type": "Product",
     name: p.name,
     description: p.detail,
-    image: new URL(p.image, siteUrl).href,
+    image: new URL(p.image, await siteUrl()).href,
     offers: {
       "@type": "AggregateOffer",
       priceCurrency: "UGX",

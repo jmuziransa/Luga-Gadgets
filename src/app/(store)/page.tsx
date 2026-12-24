@@ -7,12 +7,13 @@ export const metadata = { alternates: { canonical: "/" } };
 
 export default async function Page() {
   const store = await readStore();
+  const base = await siteUrl();
   const business = {
     "@context": "https://schema.org",
     "@type": "ElectronicsStore",
     name: "Luga Gadgets",
-    url: siteUrl,
-    image: `${siteUrl}/phones.jpg`,
+    url: base,
+    image: `${base}/og.jpg`,
     email: store.email || undefined,
     telephone: `+${store.phone}`,
     address: { "@type": "PostalAddress", addressLocality: "Kampala", addressCountry: "UG" },

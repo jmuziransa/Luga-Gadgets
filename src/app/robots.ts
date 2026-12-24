@@ -3,9 +3,9 @@ import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-export default function robots(): MetadataRoute.Robots {
+export default async function robots(): Promise<MetadataRoute.Robots> {
   return {
-    sitemap: `${siteUrl}/sitemap.xml`,
+    sitemap: `${await siteUrl()}/sitemap.xml`,
     rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api/health", "/cart", "/wishlist"] },
   };
 }
