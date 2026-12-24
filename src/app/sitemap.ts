@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
-import { readStore } from "@/app/data";
+import { readPublicStore } from "@/app/data";
 import { siteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const products = (await readStore()).products
+  const products = (await readPublicStore()).products
     .filter((p) => !p.hidden)
     .map((p) => `/product/${encodeURIComponent(p.id)}`);
   return ["", "/shop", "/about", "/contact", "/warranty", "/shipping", "/returns", "/privacy", "/terms", ...products]

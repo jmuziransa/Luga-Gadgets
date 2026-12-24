@@ -1,3 +1,5 @@
+import { leads } from "@/db/schema";
+import { resolveHero } from "./catalog";
 import { getDb } from "@/db";
 import { adminAuth, settings } from "@/db/schema";
 import { initial, normalizeStore } from "./catalog";
@@ -34,4 +36,18 @@ export async function authorized() {
     Number(time) > Date.now() &&
     matches(await token(time).catch(() => ""), signature || "")
   );
+}
+
+// What shoppers see: no hidden or not-yet-released products, banner resolved.
+export async function readPublicStore() {
+  const store = await readStore();
+  const products = store.products.filter(
+    (p) => !p.hidden && !(p.publishAt && Date.parse(p.publishAt) > Date.now()),
+  );
+  let orders: string[] = [];
+  try {
+    const db = await getDb();
+    orders = (await db.select({ items: leads.items }).from(leads).limit(500)).map((r) => r.items);
+  } catch {}
+  return { ...store, products, hero: resolveHero(store.hero, products, orders) };
 }

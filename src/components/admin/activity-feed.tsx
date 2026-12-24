@@ -1,5 +1,4 @@
 "use client";
-import { motion } from "motion/react";
 import {
   Activity as ActivityIcon,
   KeyRound,
@@ -16,7 +15,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { timeAgo } from "@/lib/time";
+import RecordList from "./record-list";
 
 export type ActivityRow = {
   id: number;
@@ -45,6 +44,14 @@ const types: Record<
   staff: { label: "Staff", icon: Users, className: "bg-good/10 text-good" },
 };
 
+const explain: Record<string, string> = {
+  publish: "A change to the store was saved and published to the website.",
+  signin: "Someone signed in to the admin with the admin password.",
+  password: "The admin password was changed.",
+  lead: "A shopper clicked an order link. Newer entries also list the items.",
+  enquiry: "A shopper sent the contact form. See Enquiries for the message.",
+};
+
 export default function ActivityFeed({ rows }: { rows: ActivityRow[] }) {
   return (
     <Card>
@@ -56,37 +63,21 @@ export default function ActivityFeed({ rows }: { rows: ActivityRow[] }) {
       </CardHeader>
       <CardContent>
         {rows.length ? (
-          <ol className="relative ml-4 flex flex-col gap-5 border-l border-line pl-6">
-            {rows.map((row, i) => {
-              const meta = types[row.type] ?? {
-                label: "Event",
-                icon: ActivityIcon,
-                className: "bg-line text-muted",
-              };
+          <RecordList
+            items={rows.map((row) => {
+              const meta = types[row.type] ?? { label: "Event", icon: ActivityIcon, className: "bg-line text-muted" };
               const Icon = meta.icon;
-              return (
-                <motion.li
-                  key={row.id}
-                  initial={{ opacity: 0, x: 12 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.3, delay: Math.min(i * 0.04, 0.5) }}
-                  className="relative"
-                >
-                  <span
-                    className={`absolute -left-[37px] top-0.5 flex size-7 items-center justify-center rounded-full ${meta.className}`}
-                  >
-                    <Icon className="size-3.5" />
-                  </span>
-                  <p className="text-[13.5px] font-semibold text-ink">
-                    {row.detail}
-                  </p>
-                  <p className="mt-0.5 text-[11.5px] font-semibold text-muted">
-                    {meta.label} · {timeAgo(row.createdAt)}
-                  </p>
-                </motion.li>
-              );
+              const [title, ...rest] = row.detail.split("\n");
+              return {
+                id: row.id,
+                createdAt: row.createdAt,
+                title,
+                lines: [meta.label],
+                icon: <span className={`flex size-9 shrink-0 items-center justify-center rounded-full ${meta.className}`}><Icon className="size-4" /></span>,
+                detail: <p>{rest.join("\n") || explain[row.type] || "No further details were recorded."}</p>,
+              };
             })}
-          </ol>
+          />
         ) : (
           <div className="flex flex-col items-center gap-2 py-14 text-center">
             <span className="flex size-11 items-center justify-center rounded-full bg-canvas text-muted">

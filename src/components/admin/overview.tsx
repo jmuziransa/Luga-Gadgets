@@ -45,7 +45,7 @@ export default function Overview({ data }: { data: OverviewData }) {
   return (
     <div className="flex flex-col gap-4">
       {/* KPI strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Kpi
           i={0}
           icon={Package}
@@ -213,7 +213,7 @@ function Kpi({
       transition={{ duration: 0.4, delay: i * 0.06, ease: "easeOut" }}
     >
       <Card className="h-full">
-        <CardContent className="p-5">
+        <CardContent className="p-3.5 sm:p-5">
           <div className="mb-3 flex items-center justify-between">
             <span className="flex size-9 items-center justify-center rounded-full bg-brand/10 text-brand">
               <Icon className="size-4.5" />
@@ -221,7 +221,7 @@ function Kpi({
             <Badge variant={badge.variant}>{badge.text}</Badge>
           </div>
           <p className="text-[12px] font-semibold text-muted">{title}</p>
-          <p className="mt-0.5 truncate text-2xl font-extrabold tracking-tight text-ink">
+          <p className="mt-0.5 truncate text-xl sm:text-2xl font-extrabold tracking-tight text-ink">
             <CountUp value={value} />
           </p>
         </CardContent>

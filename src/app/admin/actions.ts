@@ -14,6 +14,7 @@ import {
   isSafeImageUrl,
   policies,
   slugifyCategory,
+  validDate,
   type Product,
   type Store,
 } from "../catalog";
@@ -102,6 +103,7 @@ function sanitizeStore(content: Store): { store?: Store; error?: string } {
       image: str(raw.image, 2000),
       featured: !!raw.featured,
       hidden: !!raw.hidden,
+      publishAt: validDate(raw.publishAt),
       variants: (Array.isArray(raw.variants) ? raw.variants : []).map((v) => ({
         colour: str(v?.colour, 60),
         size: str(v?.size, 60),
@@ -123,9 +125,9 @@ function sanitizeStore(content: Store): { store?: Store; error?: string } {
       ),
       products,
       hero: (Array.isArray(content.hero) ? content.hero : [])
-        .filter((s) => s && ids.has(s.id))
-        .slice(0, 3)
-        .map((s) => ({ id: s.id, title: str(s.title, 40), accent: str(s.accent, 40), text: str(s.text, 160) })),
+        .filter((s) => s && (!s.id || ids.has(s.id)))
+        .slice(0, 5)
+        .map((s) => ({ id: s.id, title: str(s.title, 40), accent: str(s.accent, 40), text: str(s.text, 160), active: s.active !== false })),
       policyTitles: Object.fromEntries(
         Object.entries(policies).map(([k, v]) => [k, str(content.policyTitles?.[k], 80) || v]),
       ),
@@ -288,6 +290,7 @@ export async function saveProduct(
     image: str(input?.image, 2000),
     featured: !!input?.featured,
     hidden: !!input?.hidden,
+    publishAt: validDate(input?.publishAt),
     variants: (Array.isArray(input?.variants) ? input.variants : []).map(
       (v) => ({
         colour: str(v?.colour, 60),

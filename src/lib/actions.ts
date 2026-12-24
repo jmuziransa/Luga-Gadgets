@@ -15,7 +15,7 @@ export async function createEnquiry(form: FormData) {
   try {
     const db = await getDb();
     await db.insert(enquiries).values({ name, contact, message });
-    await logActivity("enquiry", `New enquiry from ${name}`);
+    await logActivity("enquiry", `New enquiry from ${name}\nContact: ${contact}\n${message}`);
     return true;
   } catch {
     return false;
@@ -39,7 +39,7 @@ export async function captureLead(info: {
       items,
       total: (info.total || "").slice(0, 40),
     });
-    await logActivity("lead", `Order intent via ${kind}`);
+    await logActivity("lead", `Order intent via ${kind}\n${items}\nTotal: ${(info.total || "").slice(0, 40)}`);
   } catch {
     // Silent by design.
   }

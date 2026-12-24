@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import type { Product } from "@/app/catalog";
 import { useStore } from "./context";
-import { priced, slides, stocked } from "./helpers";
+import { priced, slides } from "./helpers";
 
 const categoryIcons: Record<string, LucideIcon> = {
   Phones: Smartphone,
@@ -25,24 +25,18 @@ const categoryIcons: Record<string, LucideIcon> = {
   Wearables: Watch,
 };
 
+// Sizes the picture so that its corners stay inside the blue circle.
+function fitInCircle(img: HTMLImageElement | null) {
+  if (!img?.naturalWidth) return;
+  const ratio = img.naturalWidth / img.naturalHeight;
+  const height = 96 / Math.hypot(1, ratio);
+  img.style.width = `${height * ratio}%`;
+  img.style.height = `${height}%`;
+}
+
 export default function Hero() {
-  const { featured, products, money, open, store } = useStore();
-  const pool = featured.length
-    ? featured
-    : products.filter((p) => stocked(p) > 0);
-  const picks: Product[] = [];
-  for (const category of ["Audio", "Phones", "Wearables"]) {
-    const match = pool.find(
-      (p) => p.category === category && !picks.includes(p),
-    );
-    if (match) picks.push(match);
-  }
-  for (const product of pool) {
-    if (picks.length >= 3) break;
-    if (!picks.includes(product)) picks.push(product);
-  }
-  const chosen = (store.hero ?? []).flatMap((s) => products.filter((p) => p.id === s.id && !p.hidden));
-  const shown = chosen.length ? [...new Set(chosen)] : picks;
+  const { products, money, open, store } = useStore();
+  const shown = (store.hero ?? []).flatMap((s) => products.filter((p) => p.id === s.id));
   if (!shown.length) return null;
 
   return <HeroStage products={shown} money={money} open={open} />;
@@ -115,7 +109,7 @@ function HeroStage({
           <div className="disc" />
           <div className="orbit" />
           <button key={index} onClick={() => open(p)}>
-            <img alt={p.name} src={p.image} fetchPriority="high" />
+            <img ref={fitInCircle} onLoad={(e) => fitInCircle(e.currentTarget)} alt={p.name} src={p.image} fetchPriority="high" />
           </button>
         </motion.div>
         {products.length > 1 && (

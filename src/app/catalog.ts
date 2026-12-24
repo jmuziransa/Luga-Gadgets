@@ -27,6 +27,7 @@ export type Product = {
   image: string;
   featured: boolean;
   hidden: boolean;
+  publishAt?: string;
   variants: Variant[];
 };
 export type Store = {
@@ -220,7 +221,34 @@ export function isSafeImageUrl(url: string) {
 // Repairs older or malformed stored content so every consumer can rely on the
 // full Store shape (in particular, stores saved before categories were
 // editable do not have a `categories` field yet).
-export type HeroSlide = { id: string; title: string; accent: string; text: string };
+export type HeroSlide = { id: string; title: string; accent: string; text: string; active?: boolean };
+
+export const validDate = (value: unknown) =>
+  typeof value === "string" && !Number.isNaN(Date.parse(value)) ? value : undefined;
+
+// Picks a product for each automatic slide: a new category first, best sellers first.
+export function resolveHero(slides: HeroSlide[] | undefined, products: Product[], orders: string[]) {
+  const blank: HeroSlide = { id: "", title: "", accent: "", text: "" };
+  const list = slides?.length ? slides : [blank, blank, blank];
+  const sales = (p: Product) => orders.filter((o) => o.includes(p.name)).length;
+  const ranked = products
+    .filter((p) => p.variants.some((v) => v.stock > 0))
+    .sort((a, b) => sales(b) - sales(a) || Number(b.featured) - Number(a.featured));
+  const active = list.filter((s) => s.active !== false);
+  const chosen = new Set(active.map((s) => s.id));
+  const used = new Set<string>();
+  return active.flatMap((slide) => {
+    let product = products.find((p) => p.id === slide.id);
+    if (!product) {
+      const covered = new Set(products.filter((p) => used.has(p.id) || chosen.has(p.id)).map((p) => p.category));
+      const free = ranked.filter((p) => !used.has(p.id) && !chosen.has(p.id));
+      product = free.find((p) => !covered.has(p.category)) ?? free[0];
+    }
+    if (!product || used.has(product.id)) return [];
+    used.add(product.id);
+    return [{ ...slide, id: product.id }];
+  });
+}
 
 export function normalizeStore(value: unknown): Store {
   const titles = (value as Partial<Store> | null)?.policyTitles;
@@ -263,6 +291,7 @@ function normalizeContent(value: unknown): Store {
       image: typeof p.image === "string" ? p.image : "",
       featured: !!p.featured,
       hidden: !!p.hidden,
+      publishAt: validDate(p.publishAt),
       variants: Array.isArray(p.variants) && p.variants.length
         ? p.variants.map((v) => ({
             colour: typeof v?.colour === "string" ? v.colour : "",

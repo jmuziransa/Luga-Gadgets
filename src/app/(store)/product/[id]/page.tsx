@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { readStore } from "@/app/data";
+import { readPublicStore } from "@/app/data";
 import ProductDetail from "@/components/store/product-detail";
 import { siteUrl } from "@/lib/site";
 
@@ -7,7 +7,7 @@ type Props = { params: Promise<{ id: string }> };
 
 async function find({ params }: Props) {
   const id = decodeURIComponent((await params).id);
-  return (await readStore()).products.find((p) => p.id === id && !p.hidden);
+  return (await readPublicStore()).products.find((p) => p.id === id && !p.hidden);
 }
 
 export async function generateMetadata(props: Props) {

@@ -1,4 +1,4 @@
-import { readStore } from "@/app/data";
+import { readPublicStore } from "@/app/data";
 import { StoreProvider } from "@/components/store/context";
 import { Header, TopBar } from "@/components/store/chrome";
 import { FloatingWhatsApp, Footer } from "@/components/store/footer";
@@ -11,7 +11,7 @@ export default async function StoreLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const store = await readStore();
+  const store = await readPublicStore();
   return (
     <div className="storefront">
       <StoreProvider store={store}>

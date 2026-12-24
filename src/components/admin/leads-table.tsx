@@ -1,9 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
-import { ShoppingBag, Trash2 } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import { deleteLead, setLeadStatus } from "@/app/admin/actions";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -11,22 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { timeAgo } from "@/lib/time";
+import RecordList from "./record-list";
 
 export type LeadRow = {
   id: number;
@@ -90,80 +74,29 @@ export default function LeadsTable({ rows }: { rows: LeadRow[] }) {
       </CardHeader>
       <CardContent>
         {shown.length ? (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Items</TableHead>
-                <TableHead>Total</TableHead>
-                <TableHead className="hidden sm:table-cell">Via</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="hidden md:table-cell">When</TableHead>
-                <TableHead className="w-10" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {shown.map((row) => (
-                <TableRow key={row.id}>
-                  <TableCell className="max-w-[380px]">
-                    <span className="line-clamp-2 whitespace-pre-line text-[13px] font-medium">
-                      {row.items}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <b className="whitespace-nowrap text-[13px] font-bold">
-                      {row.total}
-                    </b>
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    <Badge variant={row.kind === "email" ? "violet" : "success"}>
-                      {row.kind === "email" ? "Email" : "WhatsApp"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>
-                    <Select
-                      value={row.status}
-                      onValueChange={(status) =>
-                        start(() => {
-                          void setLeadStatus(row.id, status);
-                        })
-                      }
-                    >
-                      <SelectTrigger className="w-[108px]">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="new">New</SelectItem>
-                        <SelectItem value="contacted">Contacted</SelectItem>
-                        <SelectItem value="won">Won</SelectItem>
-                        <SelectItem value="lost">Lost</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    <span className="text-[12px] font-semibold text-muted">
-                      {timeAgo(row.createdAt)}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Delete lead"
-                      disabled={pending}
-                      onClick={() => {
-                        if (confirm("Delete this lead?"))
-                          start(() => {
-                            void deleteLead(row.id);
-                          });
-                      }}
-                    >
-                      <Trash2 className="size-4 text-bad" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <RecordList
+            onDelete={(id) => start(() => void deleteLead(id))}
+            items={shown.map((row) => {
+              const lines = row.items.split("\n").filter(Boolean);
+              const via = row.kind === "email" ? "Email" : "WhatsApp";
+              return {
+                id: row.id,
+                createdAt: row.createdAt,
+                title: lines[0] + (lines.length > 1 ? ` +${lines.length - 1} more` : ""),
+                lines: [`${row.total} · ${via}`],
+                side: <Badge variant={statusVariant[row.status]}>{statusLabel[row.status]}</Badge>,
+                detail: (
+                  <>
+                    <p>{row.items}</p>
+                    <p><b>Total:</b> {row.total} · <b>Via:</b> {via}</p>
+                    <select aria-label="Status" disabled={pending} className="rounded-lg border border-line p-2" value={row.status} onChange={(e) => start(() => void setLeadStatus(row.id, e.target.value))}>
+                      {Object.entries(statusLabel).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                    </select>
+                  </>
+                ),
+              };
+            })}
+          />
         ) : (
           <div className="flex flex-col items-center gap-2 py-14 text-center">
             <span className="flex size-11 items-center justify-center rounded-full bg-canvas text-muted">

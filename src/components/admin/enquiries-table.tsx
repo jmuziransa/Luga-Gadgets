@@ -1,32 +1,9 @@
 "use client";
 import { useState, useTransition } from "react";
-import { Mail, Trash2 } from "lucide-react";
 import { deleteEnquiry, setEnquiryStatus } from "@/app/admin/actions";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { timeAgo } from "@/lib/time";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import RecordList from "./record-list";
 
 export type EnquiryRow = {
   id: number;
@@ -79,100 +56,30 @@ export default function EnquiriesTable({ rows }: { rows: EnquiryRow[] }) {
       </CardHeader>
       <CardContent>
         {shown.length ? (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Customer</TableHead>
-                <TableHead className="hidden md:table-cell">Contact</TableHead>
-                <TableHead className="hidden lg:table-cell">Message</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="hidden sm:table-cell">When</TableHead>
-                <TableHead className="w-10" />
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {shown.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.status === "new" ? "unread" : undefined}
-                >
-                  <TableCell>
-                    <b className="font-bold">{row.name}</b>
-                    <p className="mt-0.5 max-w-[240px] truncate text-[12px] text-muted md:hidden">
-                      {row.contact}
-                    </p>
-                    <p className="mt-0.5 max-w-[280px] truncate text-[12px] text-muted lg:hidden">
-                      {row.message}
-                    </p>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    <span className="text-[13px]">{row.contact}</span>
-                  </TableCell>
-                  <TableCell className="hidden max-w-[320px] lg:table-cell">
-                    <span className="line-clamp-2 text-[13px] text-muted">
-                      {row.message}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <Select
-                      value={row.status}
-                      onValueChange={(status) =>
-                        start(() => {
-                          void setEnquiryStatus(row.id, status);
-                        })
-                      }
-                    >
-                      <SelectTrigger className="w-[92px]">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="new">New</SelectItem>
-                        <SelectItem value="read">Read</SelectItem>
-                        <SelectItem value="replied">Replied</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    {row.status === "new" && (
-                      <Badge variant={statusVariant[row.status]} className="mt-1.5">
-                        Unread
-                      </Badge>
-                    )}
-                  </TableCell>
-                  <TableCell className="hidden sm:table-cell">
-                    <span className="text-[12px] font-semibold text-muted">
-                      {timeAgo(row.createdAt)}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Delete enquiry"
-                      disabled={pending}
-                      onClick={() => {
-                        if (confirm("Delete this enquiry?"))
-                          start(() => {
-                            void deleteEnquiry(row.id);
-                          });
-                      }}
-                    >
-                      <Trash2 className="size-4 text-bad" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <RecordList
+            onDelete={(id) => start(() => void deleteEnquiry(id))}
+            onOpen={(id) => {
+              if (rows.find((r) => r.id === id)?.status === "new") start(() => void setEnquiryStatus(id, "read"));
+            }}
+            items={shown.map((row) => ({
+              id: row.id,
+              createdAt: row.createdAt,
+              title: row.name,
+              lines: [row.contact, row.message],
+              side: <Badge variant={statusVariant[row.status]}>{row.status}</Badge>,
+              detail: (
+                <>
+                  <a className="font-semibold text-brand" href={row.contact.includes("@") ? `mailto:${row.contact}` : `tel:${row.contact.replace(/[^+\d]/g, "")}`}>{row.contact}</a>
+                  <p>{row.message}</p>
+                  <select aria-label="Status" disabled={pending} className="rounded-lg border border-line p-2" value={row.status} onChange={(e) => start(() => void setEnquiryStatus(row.id, e.target.value))}>
+                    {filters.slice(1).map((f) => <option key={f} value={f.toLowerCase()}>{f}</option>)}
+                  </select>
+                </>
+              ),
+            }))}
+          />
         ) : (
-          <div className="flex flex-col items-center gap-2 py-14 text-center">
-            <span className="flex size-11 items-center justify-center rounded-full bg-canvas text-muted">
-              <Mail className="size-5" />
-            </span>
-            <p className="text-[13px] font-semibold text-muted">
-              {rows.length
-                ? "No enquiries in this view."
-                : "No enquiries yet — messages from the contact form appear here."}
-            </p>
-          </div>
+          <p className="py-10 text-center text-[13px] text-muted">No enquiries here.</p>
         )}
       </CardContent>
     </Card>

@@ -12,6 +12,7 @@ import {
   Star,
   Trash2,
   Upload,
+  Clock,
   X,
 } from "lucide-react";
 import {
@@ -20,6 +21,7 @@ import {
   uploadProductImage,
 } from "@/app/admin/actions";
 import { prepareImage } from "@/lib/background";
+import SpecFields from "./spec-fields";
 import { slugifyCategory, type Product } from "@/app/catalog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -42,6 +44,12 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 
+function localTime(iso?: string) {
+  if (!iso) return "";
+  const date = new Date(iso);
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
 export default function ProductEditor({
   product: initial,
   categories,
@@ -59,6 +67,7 @@ export default function ProductEditor({
   );
   const [uploading, setUploading] = useState(false);
   const [cut, setCut] = useState(true);
+  const [scheduling, setScheduling] = useState(false);
   const [pending, start] = useTransition();
   const originalId = isNew ? undefined : initial.id;
 
@@ -179,12 +188,26 @@ export default function ProductEditor({
               <Trash2 className="size-4" /> Delete
             </Button>
           )}
+          <Button type="button" variant="outline" onClick={() => setScheduling(!scheduling)}>
+            <Clock className="size-4" /> {product.publishAt ? "Scheduled" : "Schedule"}
+          </Button>
           <Button type="submit" disabled={pending || uploading}>
             <Save className="size-4" />
             {pending ? "Saving…" : "Save product"}
           </Button>
         </div>
       </div>
+
+      {scheduling && (
+        <label className="flex flex-wrap items-center gap-2 text-sm">
+          Release on
+          <input type="datetime-local" className="rounded-md border bg-white p-2" value={localTime(product.publishAt)} onChange={(e) => {
+            const publishAt = e.target.value ? new Date(e.target.value).toISOString() : undefined;
+            setProduct((p) => ({ ...p, publishAt, hidden: publishAt ? false : p.hidden }));
+          }} />
+          Then press Save product. Clear the date to release now.
+        </label>
+      )}
 
       {message && (
         <div
@@ -262,18 +285,7 @@ export default function ProductEditor({
                   required
                 />
               </Label>
-              <Label>
-                Specifications
-                <Textarea
-                  rows={6}
-                  value={product.specs}
-                  onChange={(e) => set("specs", e.target.value)}
-                  placeholder={"Display: 6.3 inches\nBattery: 5000 mAh"}
-                />
-                <small>
-                  One specification per line, in the format “Name: Value”.
-                </small>
-              </Label>
+              <SpecFields key={product.category} category={product.category} value={product.specs} onChange={(specs) => set("specs", specs)} />
             </CardContent>
           </Card>
 
