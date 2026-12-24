@@ -55,14 +55,15 @@ export default function EnquiriesTable({ rows }: { rows: EnquiryRow[] }) {
         </div>
       </CardHeader>
       <CardContent>
-        {shown.length ? (
+        {rows.length ? (
           <RecordList
             onDelete={(id) => start(() => void deleteEnquiry(id))}
             onOpen={(id) => {
               if (rows.find((r) => r.id === id)?.status === "new") start(() => void setEnquiryStatus(id, "read"));
             }}
-            items={shown.map((row) => ({
+            items={rows.map((row) => ({
               id: row.id,
+              show: shown.includes(row),
               createdAt: row.createdAt,
               title: row.name,
               lines: [row.contact, row.message],
@@ -78,7 +79,8 @@ export default function EnquiriesTable({ rows }: { rows: EnquiryRow[] }) {
               ),
             }))}
           />
-        ) : (
+        ) : null}
+        {!shown.length && (
           <p className="py-10 text-center text-[13px] text-muted">No enquiries here.</p>
         )}
       </CardContent>

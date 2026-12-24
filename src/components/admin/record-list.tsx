@@ -12,6 +12,7 @@ export type RecordItem = {
   side?: ReactNode;
   icon?: ReactNode;
   createdAt: string;
+  show?: boolean;
   detail: ReactNode;
 };
 
@@ -34,7 +35,7 @@ export default function RecordList({ items, onDelete, onOpen }: {
   return (
     <>
       <ul className="m-0 flex list-none flex-col gap-2 p-0">
-        {items.map((item) => (
+        {items.filter((i) => i.show !== false).map((item) => (
           <li key={item.id} className={`relative overflow-hidden rounded-xl ${swipe?.id === item.id && swipe.dx < 0 ? "bg-bad" : ""}`}>
             {onDelete && <Trash2 className="absolute right-5 top-1/2 size-5 -translate-y-1/2 text-white" />}
             <div

@@ -1,4 +1,5 @@
 "use client";
+import { publishSettings } from "@/app/admin/actions";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Save, X } from "lucide-react";
@@ -35,8 +36,7 @@ export default function StoreEditor({ store }: { store: Store }) {
   function publish() {
     start(async () => {
       try {
-        const result = await save({
-          ...store,
+        const result = await publishSettings({
           phone: phone.replace(/[\s+-]/g, ""),
           email: email.trim(),
           policies: draftPolicies,

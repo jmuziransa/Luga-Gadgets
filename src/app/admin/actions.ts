@@ -416,3 +416,11 @@ export async function changePassword(current: string, next: string) {
   await logActivity("password", "Admin password changed");
   return "Password updated. Use it the next time you sign in.";
 }
+
+// Publishes only what the Store screen edits, so newer product changes are kept.
+export async function publishSettings(
+  changes: Pick<Store, "phone" | "email" | "policies" | "policyTitles" | "hero">,
+) {
+  const current = await readStore();
+  return save({ ...current, ...changes });
+}

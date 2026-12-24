@@ -14,7 +14,7 @@ import {
   Watch,
   type LucideIcon,
 } from "lucide-react";
-import type { Product } from "@/app/catalog";
+import type { HeroSlide, Product } from "@/app/catalog";
 import { useStore } from "./context";
 import { priced, slides } from "./helpers";
 
@@ -36,17 +36,20 @@ function fitInCircle(img: HTMLImageElement | null) {
 
 export default function Hero() {
   const { products, money, open, store } = useStore();
-  const shown = (store.hero ?? []).flatMap((s) => products.filter((p) => p.id === s.id));
+  const texts = (store.hero ?? []).filter((s) => products.some((p) => p.id === s.id));
+  const shown = texts.map((s) => products.find((p) => p.id === s.id)!);
   if (!shown.length) return null;
 
-  return <HeroStage products={shown} money={money} open={open} />;
+  return <HeroStage texts={texts} products={shown} money={money} open={open} />;
 }
 
 function HeroStage({
+  texts,
   products,
   money,
   open,
 }: {
+  texts: HeroSlide[];
   products: Product[];
   money: (n: number) => string;
   open: (p: Product) => void;
@@ -56,8 +59,7 @@ function HeroStage({
   const index = slide % products.length;
   const p = products[index];
   const Icon = categoryIcons[p.category] ?? Package;
-  const { store } = useStore();
-  const custom = store.hero?.find((s) => s.id === p.id);
+  const custom = texts[index];
   const base = slides[p.category] ?? {
     title: [p.category, "Collection."],
     text: p.detail || "Explore the latest from Luga Gadgets.",
@@ -67,16 +69,16 @@ function HeroStage({
     text: custom?.text || base.text,
   };
   useEffect(() => {
-    if (paused) return;
-    const t = setTimeout(() => setSlide(slide + 1), 12000);
+    if (paused || products.length < 2) return;
+    const t = setTimeout(() => setSlide(slide + 1), 3000);
     return () => clearTimeout(t);
-  }, [slide, paused]);
+  }, [slide, paused, products.length]);
   return (
-    <section className="hero">
+    <section className={paused ? "hero paused" : "hero"}>
       <div className="stage">
         <motion.div
           className="copy"
-          key={p.id}
+          key={index}
           initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.55, ease: "easeOut" }}
@@ -117,7 +119,7 @@ function HeroStage({
             <div className="dots">
               {products.map((s, i) => (
                 <button
-                  key={s.id}
+                  key={i}
                   aria-label={"Show " + s.name}
                   className={i === index ? "active" : ""}
                   onClick={() => setSlide(i)}

@@ -73,14 +73,15 @@ export default function LeadsTable({ rows }: { rows: LeadRow[] }) {
         </div>
       </CardHeader>
       <CardContent>
-        {shown.length ? (
+        {rows.length ? (
           <RecordList
             onDelete={(id) => start(() => void deleteLead(id))}
-            items={shown.map((row) => {
+            items={rows.map((row) => {
               const lines = row.items.split("\n").filter(Boolean);
               const via = row.kind === "email" ? "Email" : "WhatsApp";
               return {
                 id: row.id,
+              show: shown.includes(row),
                 createdAt: row.createdAt,
                 title: lines[0] + (lines.length > 1 ? ` +${lines.length - 1} more` : ""),
                 lines: [`${row.total} · ${via}`],
@@ -97,7 +98,8 @@ export default function LeadsTable({ rows }: { rows: LeadRow[] }) {
               };
             })}
           />
-        ) : (
+        ) : null}
+        {!shown.length && (
           <div className="flex flex-col items-center gap-2 py-14 text-center">
             <span className="flex size-11 items-center justify-center rounded-full bg-canvas text-muted">
               <ShoppingBag className="size-5" />

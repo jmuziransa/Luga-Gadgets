@@ -1242,3 +1242,16 @@ article h3 a {
     left: 50%;
   }
 }
+/* The active dot fills up while its slide is on screen. */
+.dots .active {
+  background: linear-gradient(var(--blue), var(--blue)) left / 100% 100% no-repeat #acc6e7;
+  animation: dot-timer 3s linear;
+}
+.hero.paused .dots .active {
+  animation-play-state: paused;
+}
+@keyframes dot-timer {
+  from {
+    background-size: 0 100%;
+  }
+}

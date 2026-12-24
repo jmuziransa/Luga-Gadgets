@@ -1,4 +1,5 @@
 import { desc, eq } from "drizzle-orm";
+import { isLive } from "@/app/catalog";
 import { getDb } from "@/db";
 import { enquiries, leads } from "@/db/schema";
 import { authorized, readStore } from "../data";
@@ -12,7 +13,7 @@ export default async function AdminOverview() {
   if (!(await authorized())) return null;
   const store = await readStore();
 
-  const live = store.products.filter((p) => !p.hidden);
+  const live = store.products.filter(isLive);
   const hidden = store.products.length - live.length;
   const stockValue = live.reduce(
     (a, p) => a + p.variants.reduce((s, v) => s + v.ugx * v.stock, 0),

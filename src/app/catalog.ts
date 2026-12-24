@@ -239,14 +239,16 @@ export function resolveHero(slides: HeroSlide[] | undefined, products: Product[]
   const used = new Set<string>();
   return active.flatMap((slide) => {
     let product = products.find((p) => p.id === slide.id);
+    const automatic = !product;
     if (!product) {
       const covered = new Set(products.filter((p) => used.has(p.id) || chosen.has(p.id)).map((p) => p.category));
       const free = ranked.filter((p) => !used.has(p.id) && !chosen.has(p.id));
       product = free.find((p) => !covered.has(p.category)) ?? free[0];
     }
-    if (!product || used.has(product.id)) return [];
+    if (!product || (automatic && used.has(product.id))) return [];
     used.add(product.id);
-    return [{ ...slide, id: product.id }];
+    // A headline written for an unavailable product would not suit its stand-in.
+    return [{ ...(slide.id && automatic ? blank : slide), id: product.id }];
   });
 }
 
@@ -318,3 +320,6 @@ function normalizeContent(value: unknown): Store {
     products: products.length ? products : initial.products,
   };
 }
+
+export const isLive = (p: Product) =>
+  !p.hidden && !(p.publishAt && Date.parse(p.publishAt) > Date.now());
