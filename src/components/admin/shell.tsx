@@ -39,12 +39,14 @@ const menu: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/admin/store", label: "Store", icon: Store },
   { href: "/admin/enquiries", label: "Enquiries", icon: Mail },
   { href: "/admin/leads", label: "Leads", icon: ShoppingBag },
+  { href: "/admin/stats", label: "Stats", icon: ExternalLink },
 ];
 
 const titles: Record<string, string> = {
   "/admin": "Dashboard",
   "/admin/enquiries": "Contact Enquiries",
   "/admin/leads": "Leads",
+  "/admin/stats": "Stats",
   "/admin/activity": "Website Activity",
   "/admin/store": "Store",
   "/admin/settings": "Account Settings",

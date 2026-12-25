@@ -103,6 +103,11 @@ function bootstrap(db: Db) {
         sql`CREATE TABLE IF NOT EXISTS admin_auth (id integer PRIMARY KEY, pw_hash text NOT NULL)`,
       ),
     )
+    .then(() =>
+      db.execute(
+        sql`CREATE TABLE IF NOT EXISTS stats (day date NOT NULL DEFAULT CURRENT_DATE, key text NOT NULL, n integer NOT NULL DEFAULT 1, PRIMARY KEY (day, key))`,
+      ),
+    )
     .then(() => db);
 }
 

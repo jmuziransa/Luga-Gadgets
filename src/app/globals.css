@@ -277,7 +277,7 @@ img {
   font-size: max(12px, 1.43cqw);
 }
 .primary {
-  background: linear-gradient(110deg, #0568dc, #0350c2);
+  background: linear-gradient(110deg, #0878f8, #035eda);
   border-radius: 50px;
   justify-content: center;
   color: white;
@@ -1283,3 +1283,7 @@ select { min-height: 28px; }
 @media (max-width: 760px) {
   .product-page .variants { padding-right: 68px; }
 }
+.hp { position: absolute; left: -9999px; }
+.stock-note { color: #9a5b00; font-weight: 600; }
+.notify, .shop-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.notify input, .shop-filters select { padding: 10px; border: 1px solid #cfd8e8; border-radius: 10px; font-size: 16px; }

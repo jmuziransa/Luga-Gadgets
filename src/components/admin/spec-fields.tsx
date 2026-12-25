@@ -1,5 +1,4 @@
 "use client";
-import { isPhone } from "@/app/catalog";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,22 +8,23 @@ const presets: Record<string, string[]> = {
   Phones: ["Display", "Refresh rate", "Chip", "RAM", "Rear cameras", "Front camera", "Battery", "Charging", "Operating system", "SIM", "Connector", "Water resistance"],
 };
 
-function initialRows(value: string, category: string) {
+function initialRows(value: string, category: string, phone: boolean) {
   const rows = value.split("\n").filter((l) => l.trim()).map((line) => {
     const i = line.indexOf(":");
     return i > 0 ? [line.slice(0, i).trim(), line.slice(i + 1).trim()] : ["", line.trim()];
   });
   const have = new Set(rows.map(([name]) => name.toLowerCase()));
-  for (const name of presets[isPhone(category) ? "Phones" : category] ?? []) if (!have.has(name.toLowerCase())) rows.push([name, ""]);
+  for (const name of presets[phone ? "Phones" : category] ?? []) if (!have.has(name.toLowerCase())) rows.push([name, ""]);
   return rows.length ? rows : [["", ""]];
 }
 
-export default function SpecFields({ value, category, onChange }: {
+export default function SpecFields({ value, category, phone, onChange }: {
+  phone: boolean;
   value: string;
   category: string;
   onChange: (specs: string) => void;
 }) {
-  const [rows, setRows] = useState(() => initialRows(value, category));
+  const [rows, setRows] = useState(() => initialRows(value, category, phone));
   function update(next: string[][]) {
     setRows(next);
     onChange(next.filter(([, v]) => v.trim()).map(([n, v]) => (n.trim() ? `${n.trim()}: ${v}` : v)).join("\n"));

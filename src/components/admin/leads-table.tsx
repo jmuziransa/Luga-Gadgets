@@ -54,6 +54,7 @@ export default function LeadsTable({ rows }: { rows: LeadRow[] }) {
             Captured when customers click “Order via WhatsApp” or “Order by
             Email”
           </CardDescription>
+        <a className="text-[13px] font-semibold text-brand" href="/admin/export/leads" download>Download for Excel</a>
         </div>
         <div className="flex flex-wrap gap-1 rounded-xl bg-canvas p-1">
           {filters.map((f) => (

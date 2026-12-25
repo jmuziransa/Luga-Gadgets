@@ -1,4 +1,5 @@
 "use client";
+import { setPhoneCategory } from "@/app/admin/actions";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -143,6 +144,10 @@ export default function CategoriesPanel({ store }: { store: Store }) {
                   key={category}
                   className="group flex flex-col rounded-2xl border border-line bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_8px_24px_rgba(16,26,46,0.08)]"
                 >
+                  <label className="mb-2 flex items-center gap-2 text-[12px] font-semibold text-muted">
+                    <input type="checkbox" checked={!!store.phoneCategories?.includes(category)} disabled={pending} onChange={(e) => run(() => setPhoneCategory(category, e.target.checked))} />
+                    Phones (6-month warranty)
+                  </label>
                   <div className="flex items-start justify-between gap-2">
                     <Link
                       href={`/admin/store/category/${slugifyCategory(category)}`}

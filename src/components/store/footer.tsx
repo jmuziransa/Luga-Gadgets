@@ -1,4 +1,5 @@
 "use client";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { policies } from "@/app/catalog";
 import { useStore } from "./context";
@@ -17,7 +18,7 @@ export function Footer() {
           </Link>
           <p>Phones, laptops, audio and accessories in Kampala, Uganda.</p>
           <p>6-month warranty on phones.</p>
-          <a href={`tel:+${store.phone}`}>+{store.phone}</a>
+          {store.callPhone && <a href={`tel:+${store.callPhone}`}>Calls: +{store.callPhone}</a>}
           {store.email && <a href={`mailto:${store.email}`}>{store.email}</a>}
         </div>
         <div>
@@ -31,7 +32,7 @@ export function Footer() {
         <div>
           <b>Shopping</b>
           <Link href="/wishlist">Wishlist</Link>
-          <Link href="/cart">Bag</Link>
+          <Link href="/cart">Cart</Link>
           <a href={contact}>WhatsApp</a>
         </div>
         <div>
@@ -44,14 +45,16 @@ export function Footer() {
         </div>
       </div>
       <div className="wrap disclaimer">
-        © {new Date().getFullYear()} Luga Gadgets. USD prices are estimates at USD 1 = UGX 3,700.
+        © {new Date().getFullYear()} Luga Gadgets. USD prices are estimates at USD 1 = UGX {(store.rate || 3700).toLocaleString("en-US")}.
       </div>
     </footer>
   );
 }
 
 export function FloatingWhatsApp() {
+  const path = usePathname();
   const { contact } = useStore();
+  if (path === "/cart" || path.startsWith("/product/")) return null;
   return (
     <a
       href={contact}

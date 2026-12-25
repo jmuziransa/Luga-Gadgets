@@ -15,6 +15,7 @@ import {
   policies,
   slugifyCategory,
   validDate,
+  settingsOf,
   type Product,
   type Store,
 } from "../catalog";
@@ -128,6 +129,7 @@ function sanitizeStore(content: Store): { store?: Store; error?: string } {
         .filter((s) => s && (!s.id || ids.has(s.id)))
         .slice(0, 5)
         .map((s) => ({ id: s.id, title: str(s.title, 40), accent: str(s.accent, 40), text: str(s.text, 160), active: s.active !== false })),
+      ...settingsOf(content),
       policyTitles: Object.fromEntries(
         Object.entries(policies).map(([k, v]) => [k, str(content.policyTitles?.[k], 80) || v]),
       ),
@@ -167,8 +169,6 @@ export async function login(password: string) {
 }
 
 export async function logout() {
-  // Recorded so that any copy of an older session cookie stops working.
-  if (await authorized()) await logActivity("signout", "Admin signed out");
   (await cookies()).delete("luga_admin");
   redirect("/admin");
 }
@@ -187,6 +187,8 @@ export async function save(content: Store) {
     policies: content.policies,
     policyTitles: content.policyTitles,
     hero: content.hero,
+    callPhone: content.callPhone,
+    rate: content.rate,
   });
   if (!result.store) return result.error || "Please check the store details.";
   await writeStore(result.store);
@@ -239,7 +241,7 @@ export async function saveCategory(input: {
     const products = store.products.map((p) =>
       p.category === originalName ? { ...p, category: name } : p,
     );
-    await writeStore({ ...store, categories, products });
+    await writeStore({ ...store, categories, products, phoneCategories: store.phoneCategories?.map((c) => (c === originalName ? name : c)) });
     await logActivity("publish", `Category renamed: ${originalName} → ${name}`);
   } else {
     if (store.categories.length >= 60)
@@ -426,8 +428,24 @@ export async function changePassword(current: string, next: string) {
 
 // Publishes only what the Store screen edits, so newer product changes are kept.
 export async function publishSettings(
-  changes: Pick<Store, "phone" | "email" | "policies" | "policyTitles" | "hero">,
+  changes: Pick<Store, "phone" | "email" | "policies" | "policyTitles" | "hero" | "callPhone" | "rate">,
 ) {
   const current = await readStore();
   return save({ ...current, ...changes });
+}
+
+export async function setPhoneCategory(name: string, on: boolean): Promise<ActionResult> {
+  if (!(await authorized())) return { ok: false, message: "Session expired. Sign in again." };
+  const store = await readStore();
+  const rest = (store.phoneCategories ?? ["Phones"]).filter((c) => c !== name);
+  await writeStore({ ...store, phoneCategories: on ? [...rest, name] : rest });
+  revalidatePath("/", "layout");
+  return { ok: true, message: on ? `${name} now has phone features.` : `Phone features removed from ${name}.` };
+}
+
+// Ends every session, including this one.
+export async function logoutAll() {
+  if (await authorized()) await logActivity("signout", "Signed out of all devices");
+  (await cookies()).delete("luga_admin");
+  redirect("/admin");
 }

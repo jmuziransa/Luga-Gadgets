@@ -36,6 +36,9 @@ export type Store = {
   categories: string[];
   policies: Record<string, string>;
   policyTitles?: Record<string, string>;
+  callPhone?: string;
+  rate?: number;
+  phoneCategories?: string[];
   hero?: HeroSlide[];
   products: Product[];
 };
@@ -64,6 +67,7 @@ const product = (
   })),
 });
 export const initial: Store = {
+  ...settingsOf(null),
   phone: "256779238211",
   email: "lugagadgets@gmail.com",
   categories: [...categories],
@@ -257,7 +261,7 @@ export function normalizeStore(value: unknown): Store {
   const content = normalizeContent(value);
   // Saved stores may still point at the old sample photos with white boxes.
   content.products = content.products.map((p) => ({ ...p, image: p.image.replace(/^\/(phones|pcs|audio|accessories|watch|buds|galaxy|mouse)\.jpg$/, "/$1.webp") }));
-  return { ...content, policyTitles: titles, hero: (value as Partial<Store> | null)?.hero };
+  return { ...content, policyTitles: titles, hero: (value as Partial<Store> | null)?.hero, ...settingsOf(value) };
 }
 
 function normalizeContent(value: unknown): Store {
@@ -327,3 +331,12 @@ export const isLive = (p: Product) =>
 // Matches "Phones", "Smartphones" or "Mobiles", so renaming keeps phone features.
 export const isPhone = (category: string) =>
   /phone|mobile/i.test(category) && !/head|ear|micro|accessor/i.test(category);
+
+export function settingsOf(value: unknown) {
+  const v = (value ?? {}) as Partial<Store>;
+  return {
+    callPhone: String(v.callPhone ?? "256775610125").replace(/\D/g, "").slice(0, 15),
+    rate: Number(v.rate) >= 100 && Number(v.rate) <= 100000 ? Number(v.rate) : 3700,
+    phoneCategories: Array.isArray(v.phoneCategories) ? v.phoneCategories.map(String) : ["Phones"],
+  };
+}

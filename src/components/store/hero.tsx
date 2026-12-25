@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import type { HeroSlide, Product } from "@/app/catalog";
 import { useStore } from "./context";
-import { priced, slides } from "./helpers";
+import { priced, slides , responsive } from "./helpers";
 
 const categoryIcons: Record<string, LucideIcon> = {
   Phones: Smartphone,
@@ -69,7 +69,7 @@ function HeroStage({
     text: custom?.text || base.text,
   };
   useEffect(() => {
-    if (paused || products.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (paused || products.length < 2) return;
     const t = setTimeout(() => setSlide(slide + 1), 3000);
     return () => clearTimeout(t);
   }, [slide, paused, products.length]);
@@ -112,7 +112,7 @@ function HeroStage({
           <div className="disc" />
           <div className="orbit" />
           <button key={index} onClick={() => open(p)}>
-            <img ref={fitInCircle} onLoad={(e) => fitInCircle(e.currentTarget)} alt={p.name} src={p.image} fetchPriority="high" />
+            <img {...responsive(p.image, "(max-width: 760px) 60vw, 420px")} ref={fitInCircle} onLoad={(e) => fitInCircle(e.currentTarget)} alt={p.name} src={p.image} fetchPriority="high" />
           </button>
         </motion.div>
         {products.length > 1 && (

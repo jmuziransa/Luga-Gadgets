@@ -128,7 +128,7 @@ export function StoreProvider({
     currency === "UGX"
       ? "UGX " + n.toLocaleString("en-US")
       : "USD " +
-        (n / 3700).toLocaleString("en-US", {
+        (n / (store.rate || 3700)).toLocaleString("en-US", {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         });

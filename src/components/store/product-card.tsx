@@ -3,7 +3,7 @@ import { Heart, Plus } from "lucide-react";
 import Link from "next/link";
 import type { Product } from "@/app/catalog";
 import { useStore } from "./context";
-import { keyOf, priced, stocked } from "./helpers";
+import { keyOf, priced, stocked , responsive } from "./helpers";
 import { useReveal } from "./use-reveal";
 
 export default function ProductCard({
@@ -40,7 +40,7 @@ export default function ProductCard({
         />
       </button>
       <Link className="photo" href={href} onClick={quickView}>
-        <img src={product.image} alt={product.name} loading="lazy" decoding="async" />
+        <img {...responsive(product.image, "(max-width: 760px) 50vw, 300px")} src={product.image} alt={product.name} loading="lazy" decoding="async" />
       </Link>
       <small>
         {product.category} ·{" "}
@@ -53,7 +53,7 @@ export default function ProductCard({
         <b>{money(priced(product))}</b>
         <button
           className="add"
-          aria-label={`Add ${product.name} to bag`}
+          aria-label={`Add ${product.name} to cart`}
           aria-disabled={!stocked(product)}
           disabled={!stocked(product)}
           onClick={() => {

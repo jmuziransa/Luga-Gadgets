@@ -1,6 +1,7 @@
 "use client";
 import { useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
   X,
 } from "lucide-react";
@@ -54,17 +55,26 @@ export default function Drawers() {
         (e.shiftKey ? list.at(-1) : list[0])?.focus();
       }
     };
-    // The Android Back button closes the drawer where the browser supports it.
-    const Watcher = (window as unknown as { CloseWatcher?: new () => { onclose: () => void; destroy: () => void } }).CloseWatcher;
-    const watcher = Watcher ? new Watcher() : null;
-    if (watcher) watcher.onclose = () => show("");
     window.addEventListener("keydown", trap);
     return () => {
       window.removeEventListener("keydown", trap);
-      watcher?.destroy();
       opener?.focus();
     };
   }, [panel, show]);
+
+  const pathname = usePathname();
+  const isOpen = !!panel;
+  useEffect(() => show(""), [pathname, show]);
+  useEffect(() => {
+    if (!isOpen) return;
+    history.pushState({ ...history.state, drawer: true }, "");
+    const back = () => show("");
+    window.addEventListener("popstate", back);
+    return () => {
+      window.removeEventListener("popstate", back);
+      if (history.state?.drawer) history.back();
+    };
+  }, [isOpen, show]);
 
   if (!panel) return null;
 
@@ -86,7 +96,7 @@ export default function Drawers() {
               : panel === "search"
                 ? "Search"
                 : panel === "bag"
-                  ? "Bag"
+                  ? "Cart"
                   : "Product details"}
           </h2>
           <button aria-label="Close" onClick={() => show("")}>
@@ -101,13 +111,13 @@ export default function Drawers() {
             </button>
           </>
         ) : panel === "menu" ? (
-          <div className="menu" onClick={(e) => (e.target as HTMLElement).closest("a") && show("")}>
+          <div className="menu" onClick={(e) => (e.target as HTMLElement).closest("a")?.getAttribute("href") === pathname && show("")}>
             {Object.entries(navigation).map(([k, v]) => (
               <Link key={k} href={path(k)}>
                 {v}
               </Link>
             ))}
-            <Link href="/cart">Bag ({count})</Link>
+            <Link href="/cart">Cart ({count})</Link>
             <Link href="/wishlist">Wishlist</Link>
             <b>Policies</b>
             {Object.entries(policies).map(([k, v]) => (

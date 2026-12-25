@@ -54,9 +54,11 @@ export default function ProductEditor({
   product: initial,
   categories,
   isNew,
+  phoneCategories = ["Phones"],
 }: {
   product: Product;
   categories: string[];
+  phoneCategories?: string[];
   isNew: boolean;
 }) {
   const router = useRouter();
@@ -285,7 +287,7 @@ export default function ProductEditor({
                   required
                 />
               </Label>
-              <SpecFields key={product.category} category={product.category} value={product.specs} onChange={(specs) => set("specs", specs)} />
+              <SpecFields phone={phoneCategories.includes(product.category)} key={product.category} category={product.category} value={product.specs} onChange={(specs) => set("specs", specs)} />
             </CardContent>
           </Card>
 

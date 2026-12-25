@@ -57,3 +57,9 @@ export const priced = (p: Product) =>
 
 export const stocked = (p: Product) =>
   p.variants.reduce((a, v) => a + v.stock, 0);
+
+// Lets phones download a smaller copy through the Next.js image optimiser.
+export const responsive = (src: string, sizes: string) =>
+  src.startsWith("/")
+    ? { sizes, srcSet: [256, 384, 640, 1080].map((w) => `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75 ${w}w`).join(", ") }
+    : {};

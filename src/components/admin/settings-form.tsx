@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { KeyRound, LogOut, Mail, Smartphone } from "lucide-react";
-import { changePassword, logout } from "@/app/admin/actions";
+import { changePassword, logout, logoutAll } from "@/app/admin/actions";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -141,6 +141,7 @@ export default function SettingsForm({
             <Button variant="destructive" onClick={() => logout()}>
               <LogOut className="size-4" /> Sign out
             </Button>
+            <Button variant="outline" className="ml-2" onClick={() => logoutAll()}>Sign out of all devices</Button>
           </CardContent>
         </Card>
       </div>

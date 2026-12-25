@@ -36,6 +36,7 @@ export default function EnquiriesTable({ rows }: { rows: EnquiryRow[] }) {
           <CardDescription>
             Messages sent from the contact form on the website
           </CardDescription>
+        <a className="text-[13px] font-semibold text-brand" href="/admin/export/enquiries" download>Download for Excel</a>
         </div>
         <div className="flex gap-1 rounded-xl bg-canvas p-1">
           {filters.map((f) => (

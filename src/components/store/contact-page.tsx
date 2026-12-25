@@ -17,8 +17,8 @@ export default function ContactPage() {
         <div>
           <p>Ask about a gadget, check availability or arrange an order.</p>
           <div className="contacts">
-            <a href={`tel:+${store.phone}`}>
-              <Phone size={18} /> Call +{store.phone}
+            <a href={`tel:+${store.callPhone}`}>
+              <Phone size={18} /> Call +{store.callPhone}
             </a>
             {store.phone && (
               <a href={contact} target="_blank" rel="noreferrer">
@@ -90,6 +90,7 @@ function EnquiryForm() {
   return (
     <form className="enquiry" onSubmit={submit}>
       <h2 className="sub">Send us a message</h2>
+      <input name="website" className="hp" tabIndex={-1} autoComplete="off" aria-hidden />
       <label className="field">
         Your name
         <input name="name" autoComplete="name" required maxLength={80} placeholder="Jane Doe" />

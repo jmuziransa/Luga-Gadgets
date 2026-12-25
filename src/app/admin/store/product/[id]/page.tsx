@@ -44,6 +44,7 @@ export default async function ProductPage({
 
   return (
     <ProductEditor
+      phoneCategories={store.phoneCategories}
       product={product}
       categories={store.categories}
       isNew={isNew}

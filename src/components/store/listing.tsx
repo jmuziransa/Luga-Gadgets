@@ -3,14 +3,19 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useStore } from "./context";
 import ProductCard from "./product-card";
+import { priced, stocked } from "./helpers";
+import { useState } from "react";
 
 // The product grid used by the home, shop and wishlist pages.
-export default function Listing({ page }: { page: "home" | "shop" | "wishlist" }) {
-  const { products, categories, featured, category, filter, saved } = useStore();
+export default function Listing({ page, only }: { page: "home" | "shop" | "wishlist"; only?: string }) {
+  const { products, categories, featured, category, filter, saved, money } = useStore();
+  const [max, setMax] = useState(0);
+  const [inStock, setInStock] = useState(false);
   const listing = products.filter(
     (p) =>
       (page !== "wishlist" || saved.includes(p.id)) &&
-      (page !== "shop" || category === "All" || category === p.category),
+      (page !== "shop" || (only ? p.category === only : category === "All" || category === p.category)) &&
+      (page !== "shop" || ((!max || priced(p) <= max) && (!inStock || stocked(p) > 0))),
   );
   const shown =
     page === "home" ? (featured.length ? featured : products) : listing;
@@ -24,7 +29,7 @@ export default function Listing({ page }: { page: "home" | "shop" | "wishlist" }
           {page === "home"
             ? "Featured Gadgets"
             : page === "shop"
-              ? "Shop"
+              ? (only ?? "Shop")
               : "Wishlist"}
         </Title>
         {page === "home" && (
@@ -34,6 +39,15 @@ export default function Listing({ page }: { page: "home" | "shop" | "wishlist" }
         )}
       </div>
       {page === "shop" && (
+        <div className="shop-filters">
+          <select aria-label="Maximum price" value={max} onChange={(e) => setMax(Number(e.target.value))}>
+            <option value={0}>Any price</option>
+            {[500_000, 1_500_000, 4_000_000].map((n) => <option key={n} value={n}>Up to {money(n)}</option>)}
+          </select>
+          <label><input type="checkbox" checked={inStock} onChange={(e) => setInStock(e.target.checked)} /> In stock only</label>
+        </div>
+      )}
+      {page === "shop" && !only && (
         <div className="filters">
           {["All", ...categories].map((c) => (
             <button

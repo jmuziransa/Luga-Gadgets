@@ -1,25 +1,31 @@
 "use client";
+import { createEnquiry } from "@/lib/actions";
 import { useState } from "react";
 import { ArrowRight, Heart, Truck } from "lucide-react";
 import { isPhone, type Product } from "@/app/catalog";
 import { useStore } from "./context";
-import { keyOf } from "./helpers";
+import { keyOf , responsive } from "./helpers";
 
 // Shared by the slide-over drawer and each product's own page.
 export default function ProductDetail({ item, initial, full }: { item: Product; initial?: Product["variants"][number]; full?: boolean }) {
   const { bag, add, money } = useStore();
   const [choice, pick] = useState(initial ?? item.variants.find((v) => v.stock > 0) ?? item.variants[0]);
+  const [soldOut, setSoldOut] = useState("");
+  const label = (v: Product["variants"][number]) => [v.colour, v.size].filter(Boolean).join(", ");
   const Title = full ? "h1" : "h2";
   // Keep the shopper's other choice, even if that combination is sold out.
   type Variant = Product["variants"][number];
   const choose = (picked: (v: Variant) => boolean, kept: (v: Variant) => boolean) => {
     const options = item.variants.filter(picked);
-    pick(options.find(kept) ?? options.find((v) => v.stock > 0) ?? options[0]);
+    const wanted = options.find(kept);
+    const next = wanted?.stock ? wanted : (options.find((v) => v.stock > 0) ?? wanted ?? options[0]);
+    setSoldOut(wanted && !wanted.stock && next.stock ? label(wanted) : "");
+    pick(next);
   };
   return (
     <>
               <div className="photo">
-                <img alt={item.name} src={item.image} />
+                <img {...responsive(item.image, "(max-width: 900px) 100vw, 520px")} alt={item.name} src={item.image} />
               </div>
               <div className="row">
                 <Title>{item.name}</Title>
@@ -58,6 +64,8 @@ export default function ProductDetail({ item, initial, full }: { item: Product; 
                   ))}
                 </div>
               )}
+              {soldOut && <p className="stock-note" role="status">{soldOut} is sold out, so we switched to {label(choice)}.</p>}
+              {(soldOut || !choice.stock) && <NotifyMe key={soldOut || label(choice)} what={`${item.name} ${soldOut || label(choice)}`} />}
               <p className={choice.stock ? "stock ok" : "stock out"}>
                 {choice.stock
                   ? choice.stock - (bag[keyOf(item, choice)] || 0) + " available"
@@ -74,8 +82,8 @@ export default function ProductDetail({ item, initial, full }: { item: Product; 
                 {!choice.stock
                   ? "Out of stock"
                   : bag[keyOf(item, choice)] >= choice.stock
-                    ? "All stock in bag"
-                    : "Add to Bag"}
+                    ? "All stock in cart"
+                    : "Add to Cart"}
               </button>
               {item.specs.trim() && (
                 <dl className="specs">
@@ -134,5 +142,22 @@ function FavoriteButton({ item }: { item: Product }) {
         fill={liked ? "#0767eb" : "none"}
       />
     </button>
+  );
+}
+
+function NotifyMe({ what }: { what: string }) {
+  const [state, setState] = useState("");
+  async function send(data: FormData) {
+    data.set("name", "Back-in-stock request");
+    data.set("message", `Tell me when this is back: ${what}`);
+    setState((await createEnquiry(data)) === true ? "done" : "error");
+  }
+  if (state === "done") return <p role="status">Thanks, we will contact you when it is back.</p>;
+  return (
+    <form className="notify" action={send}>
+      <input name="contact" required maxLength={80} placeholder="Your phone or email" aria-label="Your phone or email" />
+      <button className="primary">Tell me when back</button>
+      {state === "error" && <p role="status">That did not send. Please try again later.</p>}
+    </form>
   );
 }

@@ -28,6 +28,8 @@ export default function StoreEditor({ store }: { store: Store }) {
   const [email, setEmail] = useState(store.email);
   const [draftPolicies, setDraftPolicies] = useState(store.policies);
   const [titles, setTitles] = useState(store.policyTitles ?? {});
+  const [callPhone, setCallPhone] = useState(store.callPhone ?? "");
+  const [rate, setRate] = useState(String(store.rate ?? 3700));
   const [hero, setHero] = useState(store.hero ?? []);
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState("");
@@ -42,6 +44,8 @@ export default function StoreEditor({ store }: { store: Store }) {
           policies: draftPolicies,
           policyTitles: titles,
           hero,
+          callPhone,
+          rate: Number(rate),
         });
         setMessage(result);
         if (result === "Changes published.") {
@@ -158,6 +162,14 @@ export default function StoreEditor({ store }: { store: Store }) {
                   Leave blank to open the WhatsApp recipient picker instead of a
                   direct chat.
                 </small>
+              </Label>
+              <Label>
+                Phone number for calls
+                <Input value={callPhone} onChange={(e) => { setDirty(true); setCallPhone(e.target.value.replace(/\D/g, "")); }} />
+              </Label>
+              <Label>
+                Shillings per US dollar
+                <Input inputMode="numeric" value={rate} onChange={(e) => { setDirty(true); setRate(e.target.value.replace(/\D/g, "")); }} />
               </Label>
               <Label>
                 Order email address

@@ -70,7 +70,7 @@ export default async function AdminOverview() {
     stockValueUgx: stockCompact,
     stockValueUsd:
       "USD " +
-      (stockValue / 3700).toLocaleString("en-US", {
+      (stockValue / (store.rate || 3700)).toLocaleString("en-US", {
         maximumFractionDigits: 0,
       }),
     enquiries: totals[0],

@@ -15,7 +15,7 @@ export default async function Page() {
     url: base,
     image: `${base}/og.jpg`,
     email: store.email || undefined,
-    telephone: `+${store.phone}`,
+    telephone: `+${store.callPhone || store.phone}`,
     address: { "@type": "PostalAddress", addressLocality: "Kampala", addressCountry: "UG" },
   };
   return (
