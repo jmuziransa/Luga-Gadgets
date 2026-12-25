@@ -1,4 +1,5 @@
 "use client";
+import { isPhone } from "@/app/catalog";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,7 +15,7 @@ function initialRows(value: string, category: string) {
     return i > 0 ? [line.slice(0, i).trim(), line.slice(i + 1).trim()] : ["", line.trim()];
   });
   const have = new Set(rows.map(([name]) => name.toLowerCase()));
-  for (const name of presets[category] ?? []) if (!have.has(name.toLowerCase())) rows.push([name, ""]);
+  for (const name of presets[isPhone(category) ? "Phones" : category] ?? []) if (!have.has(name.toLowerCase())) rows.push([name, ""]);
   return rows.length ? rows : [["", ""]];
 }
 

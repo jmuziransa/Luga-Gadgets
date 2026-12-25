@@ -11,7 +11,7 @@ export async function createEnquiry(form: FormData) {
   const contact = String(form.get("contact") || "").trim().slice(0, 80);
   const message = String(form.get("message") || "").trim().slice(0, 2000);
   if (!name || !contact || !message) return false;
-  if (!(await allow("enquiry", 5))) return false;
+  if (!(await allow("enquiry", 5))) return "limited" as const;
   try {
     const db = await getDb();
     await db.insert(enquiries).values({ name, contact, message });

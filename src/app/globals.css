@@ -72,7 +72,7 @@ img {
 }
 /* Storefront element rules are scoped under .storefront so they never leak
    into the admin dashboard markup that shares element names (nav, h1…). */
-.storefront h1,
+.storefront :is(h1, .hero-title),
 .storefront h2,
 .storefront h3,
 .storefront strong,
@@ -85,7 +85,7 @@ img {
   font-weight: 800;
   letter-spacing: -0.045em;
 }
-.storefront h1,
+.storefront :is(h1, .hero-title),
 .admin h1 {
   font-size: clamp(32px, 4vw, 50px);
 }
@@ -172,7 +172,7 @@ img {
   margin-right: 9px;
 }
 .brand span,
-.storefront h1 span {
+.storefront :is(h1, .hero-title) span {
   color: var(--blue);
 }
 .storefront nav {
@@ -241,7 +241,7 @@ img {
 }
 .eyebrow {
   gap: 1cqw;
-  font-size: 1.12cqw;
+  font-size: max(12px, 1.12cqw);
   font-weight: 750;
   letter-spacing: 0.13em;
   text-transform: uppercase;
@@ -252,15 +252,15 @@ img {
   width: 2cqw;
   height: 2cqw;
 }
-.copy h1 {
+.copy .hero-title {
   line-height: 1.01;
   letter-spacing: -0.071em;
   -webkit-text-stroke: 0.022em;
-  font-size: 6.91cqw;
+  font-size: max(12px, 6.91cqw);
   margin: 1.23cqw 0 1.65cqw -0.09cqw;
 }
 .copy p {
-  font-size: 1.4cqw;
+  font-size: max(12px, 1.4cqw);
   line-height: 1.5;
   margin: 0 0 2.25cqw;
   max-width: 42cqw;
@@ -274,10 +274,10 @@ img {
   width: fit-content;
 }
 .buy strong {
-  font-size: 1.43cqw;
+  font-size: max(12px, 1.43cqw);
 }
 .primary {
-  background: linear-gradient(110deg, #0878f8, #035eda);
+  background: linear-gradient(110deg, #0568dc, #0350c2);
   border-radius: 50px;
   justify-content: center;
   color: white;
@@ -293,7 +293,7 @@ img {
   filter: brightness(1.07);
 }
 .buy .primary {
-  font-size: 1.34cqw;
+  font-size: max(12px, 1.34cqw);
   width: 14.58cqw;
   height: 4.5cqw;
   gap: 1.55cqw;
@@ -588,12 +588,12 @@ article small,
   margin-top: 14px;
 }
 .green {
-  background: #079e54;
+  background: #0a7d43;
 }
 .disabled,
 .disabled:hover {
   background: #e5e8ed;
-  color: #777f8e;
+  color: #626b7a;
   transform: none;
   cursor: not-allowed;
 }
@@ -765,7 +765,7 @@ textarea,
     width: 20px;
     height: 20px;
   }
-  .copy h1 {
+  .copy .hero-title {
     font-size: clamp(48px, 13vw, 60px);
     margin: 10px 0 12px;
   }
@@ -823,7 +823,7 @@ textarea,
   .listing {
     padding: 32px 0 55px;
   }
-  .listing h2 {
+  .listing :is(h1, h2) {
     font-size: 25px;
   }
   .listing > .row a {
@@ -909,7 +909,7 @@ textarea,
   .art {
     top: 71%;
   }
-  .listing h2 {
+  .listing :is(h1, h2) {
     font-size: 22px;
   }
 }
@@ -983,7 +983,7 @@ textarea,
 }
 .note {
   font-size: 13.5px;
-  color: #777f8e;
+  color: #626b7a;
   line-height: 1.55;
   margin: 12px 0;
 }
@@ -1036,7 +1036,7 @@ textarea,
   margin: 0 0 12px;
 }
 .stock.ok {
-  color: #079e54;
+  color: #0a7d43;
 }
 .stock.out {
   color: #c92a2a;
@@ -1051,7 +1051,7 @@ textarea,
   border-bottom: 1px dashed #e0e8f5;
 }
 .specs dt {
-  color: #777f8e;
+  color: #626b7a;
   font-size: 14px;
   min-width: 160px;
 }
@@ -1085,7 +1085,7 @@ textarea,
   padding-top: 18px;
   border-top: 1px solid #dae4f3;
   font-size: 12.5px;
-  color: #8b93a5;
+  color: #5f6878;
 }
 /* --- admin: options & stock editor --- */
 .checks {
@@ -1122,7 +1122,7 @@ textarea,
 .admin .box > small {
   display: block;
   margin-bottom: 14px;
-  color: #777f8e;
+  color: #626b7a;
 }
 .variant {
   display: grid;
@@ -1254,4 +1254,32 @@ article h3 a {
   from {
     background-size: 0 100%;
   }
+}
+
+/* --- review fixes: reading, touch, keyboard, print, wide product page --- */
+.document h2.sub { font-size: 18px; margin: 22px 0 10px; }
+.price { font-size: 24px; font-weight: 800; margin: 12px 0; }
+.skip { position: fixed; left: 8px; top: -60px; z-index: 100; background: #fff; padding: 12px 16px; border-radius: 8px; }
+.skip:focus { top: 8px; }
+header button, header a[aria-label] { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+select { min-height: 28px; }
+.controls button { min-width: 44px; min-height: 44px; }
+.dots button { position: relative; }
+.dots button::after { content: ""; position: absolute; inset: -14px -5px; }
+@media (max-width: 760px) {
+  .controls { margin-right: 58px; }
+  footer { padding-bottom: 84px; }
+  header button, header a[aria-label] { min-width: 38px; }
+}
+@media (min-width: 900px) {
+  main.document.product-page { display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; max-width: 1100px; align-content: start; }
+  .product-page > .photo { grid-column: 1; grid-row: 1 / span 14; align-self: start; position: sticky; top: 16px; }
+  .product-page > :not(.photo, script) { grid-column: 2; }
+}
+@media print {
+  [style*="opacity"] { opacity: 1 !important; transform: none !important; }
+}
+.storefront p.hero-title { color: var(--ink, #0f1a2e); }
+@media (max-width: 760px) {
+  .product-page .variants { padding-right: 68px; }
 }

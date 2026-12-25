@@ -7,7 +7,7 @@ import DashboardShell from "@/components/admin/shell";
 import SignIn from "@/components/admin/sign-in";
 
 export const metadata = {
-  title: "Admin — Luga Gadgets",
+  title: "Admin",
   robots: { index: false, follow: false },
 };
 

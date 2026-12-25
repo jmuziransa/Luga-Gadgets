@@ -13,13 +13,13 @@ export async function generateMetadata() {
   openGraph: { title, description, siteName: "Luga Gadgets", locale: "en_UG", type: "website", images: [{ url: "/og.jpg", width: 1200, height: 630, alt: title }] },
   twitter: { card: "summary_large_image" as const },
   verification: { google: process.env.GOOGLE_SITE_VERIFICATION },
-  icons: { icon: "/luga.svg" },
   };
 }
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body><a href="#main" className="skip">Skip to content</a>
+        <div id="main" tabIndex={-1}>{children}</div></body>
     </html>
   );
 }

@@ -44,21 +44,15 @@ appear on the storefront immediately.
 | Command             | Description                          |
 | ------------------- | ------------------------------------ |
 | `npm run dev`       | Start the dev server                 |
-| `npm run build`     | Production build (standalone output) |
 | `npm start`         | Serve the production build           |
 | `npm run lint`      | ESLint                               |
 | `npm run typecheck` | TypeScript check                    |
 
 ## Deploying
 
-`next.config.ts` uses `output: "standalone"`, so `npm run build` produces a
-self-contained server in `.next/standalone`:
 
 ```bash
 npm run build
-cp -r public .next/standalone/public
-cp -r .next/static .next/standalone/.next/static
-cd .next/standalone && node server.js
 ```
 
 Set `ADMIN_PASSWORD` (and optionally `DATABASE_URL`) in the environment.
@@ -86,3 +80,6 @@ Without a `DATABASE_URL`, give the container a writable `DATA_DIR`.
 
 ## Temporary public link
 Run `npm run preview`, then open the trycloudflare.com address it prints. Errors are saved to `site.log`.
+
+## Before using your own domain
+Set `SITE_URL=https://yourdomain.com`. Without it, only localhost and trycloudflare.com addresses are used in links.

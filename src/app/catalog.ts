@@ -215,7 +215,7 @@ export function slugifyCategory(name: string) {
 }
 
 export function isSafeImageUrl(url: string) {
-  return /^(https?:\/\/[^\s]+|\/(?!\/)[\w.~%\-/]+)$/.test(url);
+  return /^(https:\/\/[^\s]+|\/(?!\/)[\w.~%\-/]+)$/.test(url);
 }
 
 // Repairs older or malformed stored content so every consumer can rely on the
@@ -323,3 +323,7 @@ function normalizeContent(value: unknown): Store {
 
 export const isLive = (p: Product) =>
   !p.hidden && !(p.publishAt && Date.parse(p.publishAt) > Date.now());
+
+// Matches "Phones", "Smartphones" or "Mobiles", so renaming keeps phone features.
+export const isPhone = (category: string) =>
+  /phone|mobile/i.test(category) && !/head|ear|micro|accessor/i.test(category);

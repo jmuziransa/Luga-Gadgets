@@ -17,8 +17,8 @@ export default function ContactPage() {
         <div>
           <p>Ask about a gadget, check availability or arrange an order.</p>
           <div className="contacts">
-            <a href="tel:+256775610125">
-              <Phone size={18} /> Call 077-56-10-125
+            <a href={`tel:+${store.phone}`}>
+              <Phone size={18} /> Call +{store.phone}
             </a>
             {store.phone && (
               <a href={contact} target="_blank" rel="noreferrer">
@@ -52,7 +52,7 @@ export default function ContactPage() {
               <Video size={18} /> YouTube
             </a>
           </div>
-          <h3>Delivery &amp; pickup</h3>
+          <h2 className="sub">Delivery &amp; pickup</h2>
           {methods.map((m, i) => (
             <p className="method" key={m}>
               <b>{m}:</b> {methodInfo[i]}
@@ -61,7 +61,7 @@ export default function ContactPage() {
         </div>
         <img
           className="feature"
-          src="/phones.jpg"
+          src="/phones.webp"
           alt="Luga Gadgets selection"
         />
       </div>
@@ -72,7 +72,7 @@ export default function ContactPage() {
 
 // Customer message form — saves enquiries for the admin dashboard.
 function EnquiryForm() {
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
+  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error" | "limited">(
     "idle",
   );
   async function submit(e: React.FormEvent<HTMLFormElement>) {
@@ -80,22 +80,25 @@ function EnquiryForm() {
     const form = e.currentTarget;
     setStatus("sending");
     try {
-      setStatus((await createEnquiry(new FormData(form))) ? "sent" : "error");
+      const result = await createEnquiry(new FormData(form));
+      if (result === true) form.reset();
+      setStatus(result === "limited" ? "limited" : result ? "sent" : "error");
     } catch {
       setStatus("error");
     }
   }
   return (
     <form className="enquiry" onSubmit={submit}>
-      <h3>Send us a message</h3>
+      <h2 className="sub">Send us a message</h2>
       <label className="field">
         Your name
-        <input name="name" required maxLength={80} placeholder="Jane Doe" />
+        <input name="name" autoComplete="name" required maxLength={80} placeholder="Jane Doe" />
       </label>
       <label className="field">
         Phone or email
         <input
           name="contact"
+          autoComplete="email"
           required
           maxLength={80}
           placeholder="077… or you@example.com"
@@ -115,13 +118,16 @@ function EnquiryForm() {
         {status === "sending" ? "Sending…" : "Send message"}
       </button>
       {status === "sent" && (
-        <p className="note">
+        <p className="note" role="status">
           Message sent — we&rsquo;ll get back to you. For urgent orders, use
           WhatsApp.
         </p>
       )}
+      {status === "limited" && (
+        <p className="note" role="status">Too many messages. Please try again in a few minutes.</p>
+      )}
       {status === "error" && (
-        <p className="note">
+        <p className="note" role="status">
           Something went wrong. Please try again or reach us on WhatsApp.
         </p>
       )}

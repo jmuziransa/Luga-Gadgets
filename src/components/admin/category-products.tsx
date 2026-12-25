@@ -1,4 +1,5 @@
 "use client";
+import { isLive } from "@/app/catalog";
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -48,7 +49,7 @@ export default function CategoryProducts({
     return products.filter((p) => {
       if (q && !(p.name + " " + p.detail).toLowerCase().includes(q))
         return false;
-      if (filter === "Live" && p.hidden) return false;
+      if (filter === "Live" && !isLive(p)) return false;
       if (filter === "Hidden" && !p.hidden) return false;
       if (filter === "Featured" && !p.featured) return false;
       return true;
@@ -261,6 +262,7 @@ export default function CategoryProducts({
                         <b className="line-clamp-2 text-[13.5px] font-bold leading-snug text-ink">
                           {product.name}
                         </b>
+                        {!product.hidden && !isLive(product) && <Badge variant="neutral">Scheduled</Badge>}
                         {product.hidden && (
                           <EyeOff className="mt-0.5 size-3.5 shrink-0 text-muted" />
                         )}

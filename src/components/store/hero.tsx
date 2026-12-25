@@ -69,12 +69,13 @@ function HeroStage({
     text: custom?.text || base.text,
   };
   useEffect(() => {
-    if (paused || products.length < 2) return;
+    if (paused || products.length < 2 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const t = setTimeout(() => setSlide(slide + 1), 3000);
     return () => clearTimeout(t);
   }, [slide, paused, products.length]);
   return (
     <section className={paused ? "hero paused" : "hero"}>
+      <h1 className="sr-only">Luga Gadgets: phones, laptops and audio in Kampala</h1>
       <div className="stage">
         <motion.div
           className="copy"
@@ -87,11 +88,11 @@ function HeroStage({
             <Icon size={24} strokeWidth={2.7} />
             {p.name}
           </div>
-          <h1>
+          <p className="hero-title">
             {copy.title[0]}
             <br />
             <span>{copy.title[1]}</span>
-          </h1>
+          </p>
           <p>{copy.text}</p>
           <div className="buy">
             <button className="primary" onClick={() => open(p)}>
@@ -120,6 +121,7 @@ function HeroStage({
               {products.map((s, i) => (
                 <button
                   key={i}
+                  aria-current={i === index}
                   aria-label={"Show " + s.name}
                   className={i === index ? "active" : ""}
                   onClick={() => setSlide(i)}

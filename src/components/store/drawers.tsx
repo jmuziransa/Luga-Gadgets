@@ -39,13 +39,44 @@ export default function Drawers() {
     };
   }, [panel, show]);
 
+  // Move focus into the drawer, keep it there, and give it back on close.
+  useEffect(() => {
+    if (!panel) return;
+    const opener = document.activeElement as HTMLElement | null;
+    const box = document.querySelector<HTMLElement>('.overlay aside')!;
+    const items = () => [...box.querySelectorAll<HTMLElement>("a[href],button:not(:disabled),input,select")];
+    (box.querySelector("input") ?? items()[0])?.focus();
+    const trap = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const list = items(), edge = e.shiftKey ? list[0] : list.at(-1);
+      if (document.activeElement === edge) {
+        e.preventDefault();
+        (e.shiftKey ? list.at(-1) : list[0])?.focus();
+      }
+    };
+    // The Android Back button closes the drawer where the browser supports it.
+    const Watcher = (window as unknown as { CloseWatcher?: new () => { onclose: () => void; destroy: () => void } }).CloseWatcher;
+    const watcher = Watcher ? new Watcher() : null;
+    if (watcher) watcher.onclose = () => show("");
+    window.addEventListener("keydown", trap);
+    return () => {
+      window.removeEventListener("keydown", trap);
+      watcher?.destroy();
+      opener?.focus();
+    };
+  }, [panel, show]);
+
   if (!panel) return null;
+
+  const q = query.trim().toLowerCase();
+  const found = q ? products.filter((p) => `${p.name} ${p.category} ${p.specs}`.toLowerCase().includes(q)) : [];
 
   return (
     <div className="overlay" onClick={() => show("")}>
       <aside
         role="dialog"
         aria-modal="true"
+        aria-label={panel === "product" ? "Product details" : panel}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="row">
@@ -55,7 +86,7 @@ export default function Drawers() {
               : panel === "search"
                 ? "Search"
                 : panel === "bag"
-                  ? "Shopping Bag"
+                  ? "Bag"
                   : "Product details"}
           </h2>
           <button aria-label="Close" onClick={() => show("")}>
@@ -76,7 +107,7 @@ export default function Drawers() {
                 {v}
               </Link>
             ))}
-            <Link href="/cart">Cart ({count})</Link>
+            <Link href="/cart">Bag ({count})</Link>
             <Link href="/wishlist">Wishlist</Link>
             <b>Policies</b>
             {Object.entries(policies).map(([k, v]) => (
@@ -88,24 +119,13 @@ export default function Drawers() {
         ) : panel === "search" ? (
           <>
             <input
-              autoFocus
               type="search"
               placeholder="Search gadgets…"
               value={query}
               onChange={(e) => search(e.target.value)}
             />
-            {products.filter((p) =>
-              (p.name + " " + p.category)
-                .toLowerCase()
-                .includes(query.trim().toLowerCase()),
-            ).length ? (
-              products
-                .filter((p) =>
-                  (p.name + " " + p.category)
-                    .toLowerCase()
-                    .includes(query.trim().toLowerCase()),
-                )
-                .map((p) => (
+            {found.length ? (
+              found.map((p) => (
                   <button
                     className="line"
                     key={p.id}
@@ -119,7 +139,7 @@ export default function Drawers() {
                   </button>
                 ))
             ) : (
-              <p className="noresults">No gadgets found.</p>
+              <p className="noresults">{q ? "No gadgets found." : "Type to search."}</p>
             )}
           </>
         ) : (

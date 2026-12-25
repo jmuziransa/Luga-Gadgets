@@ -41,7 +41,7 @@ export default function RecordList({ items, onDelete, onOpen }: {
             <div
               role="button"
               tabIndex={0}
-              onKeyDown={(e) => e.key === "Enter" && setOpenId(item.id)}
+              onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && setOpenId(item.id)}
               onPointerDown={(e) => {
                 dragged.current = false;
                 if (!onDelete) return;

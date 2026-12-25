@@ -10,21 +10,23 @@ export default function Listing({ page }: { page: "home" | "shop" | "wishlist" }
   const listing = products.filter(
     (p) =>
       (page !== "wishlist" || saved.includes(p.id)) &&
-      (category === "All" || category === p.category),
+      (page !== "shop" || category === "All" || category === p.category),
   );
   const shown =
     page === "home" ? (featured.length ? featured : products) : listing;
 
+  const Title = page === "home" ? "h2" : "h1";
+
   return (
     <main className="wrap listing">
       <div className="row">
-        <h2>
+        <Title>
           {page === "home"
             ? "Featured Gadgets"
             : page === "shop"
               ? "Shop"
               : "Wishlist"}
-        </h2>
+        </Title>
         {page === "home" && (
           <Link href="/shop">
             View all <ArrowRight size={18} />

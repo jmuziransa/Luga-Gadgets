@@ -33,7 +33,7 @@ export default function FrontPage({ products, value, onChange }: {
               ))}
             </select>
             {fields.map(([key, label]) => (
-              <Input key={key} aria-label={label} placeholder={label} value={slide[key]} onChange={(e) => set(i, { [key]: e.target.value })} />
+              <Input maxLength={key === "text" ? 160 : 40} key={key} aria-label={label} placeholder={label} value={slide[key]} onChange={(e) => set(i, { [key]: e.target.value })} />
             ))}
             {slides.length > 1 && (
               <Button type="button" variant="outline" size="sm" onClick={() => onChange(slides.filter((_, j) => j !== i))}>Remove slide</Button>

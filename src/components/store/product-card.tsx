@@ -53,12 +53,14 @@ export default function ProductCard({
         <b>{money(priced(product))}</b>
         <button
           className="add"
-          aria-label="Add to bag"
+          aria-label={`Add ${product.name} to bag`}
           aria-disabled={!stocked(product)}
           disabled={!stocked(product)}
           onClick={() => {
             const v = product.variants.find((x) => x.stock > 0);
-            if (v) add(keyOf(product, v), v.stock);
+            // Products with options open first, so the shopper chooses.
+            if (product.variants.length > 1) open(product);
+            else if (v) add(keyOf(product, v), v.stock);
           }}
         >
           <Plus />

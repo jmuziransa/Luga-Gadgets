@@ -1,21 +1,28 @@
 "use client";
 import { useState } from "react";
 import { ArrowRight, Heart, Truck } from "lucide-react";
-import type { Product } from "@/app/catalog";
+import { isPhone, type Product } from "@/app/catalog";
 import { useStore } from "./context";
 import { keyOf } from "./helpers";
 
 // Shared by the slide-over drawer and each product's own page.
-export default function ProductDetail({ item, initial }: { item: Product; initial?: Product["variants"][number] }) {
+export default function ProductDetail({ item, initial, full }: { item: Product; initial?: Product["variants"][number]; full?: boolean }) {
   const { bag, add, money } = useStore();
   const [choice, pick] = useState(initial ?? item.variants.find((v) => v.stock > 0) ?? item.variants[0]);
+  const Title = full ? "h1" : "h2";
+  // Keep the shopper's other choice, even if that combination is sold out.
+  type Variant = Product["variants"][number];
+  const choose = (picked: (v: Variant) => boolean, kept: (v: Variant) => boolean) => {
+    const options = item.variants.filter(picked);
+    pick(options.find(kept) ?? options.find((v) => v.stock > 0) ?? options[0]);
+  };
   return (
     <>
               <div className="photo">
                 <img alt={item.name} src={item.image} />
               </div>
               <div className="row">
-                <h2>{item.name}</h2>
+                <Title>{item.name}</Title>
                 <FavoriteButton item={item} />
               </div>
               <p>{item.detail}</p>
@@ -28,19 +35,7 @@ export default function ProductDetail({ item, initial }: { item: Product; initia
                       key={c}
                       className={choice.colour === c ? "selected" : ""}
                       aria-pressed={choice.colour === c}
-                      onClick={() => {
-                        const candidates = item.variants.filter(
-                          (v) => v.colour === c,
-                        );
-                        const match =
-                          candidates.find(
-                            (v) => v.stock > 0 && v.size === choice.size,
-                          ) ||
-                          candidates.find((v) => v.stock > 0) ||
-                          candidates.find((v) => v.size === choice.size) ||
-                          candidates[0];
-                        if (match) pick(match);
-                      }}
+                      onClick={() => choose((x) => x.colour === c, (x) => x.size === choice.size)}
                     >
                       {c}
                     </button>
@@ -56,19 +51,7 @@ export default function ProductDetail({ item, initial }: { item: Product; initia
                       key={s}
                       className={choice.size === s ? "selected" : ""}
                       aria-pressed={choice.size === s}
-                      onClick={() => {
-                        const candidates = item.variants.filter(
-                          (v) => v.size === s,
-                        );
-                        const match =
-                          candidates.find(
-                            (v) => v.stock > 0 && v.colour === choice.colour,
-                          ) ||
-                          candidates.find((v) => v.stock > 0) ||
-                          candidates.find((v) => v.colour === choice.colour) ||
-                          candidates[0];
-                        if (match) pick(match);
-                      }}
+                      onClick={() => choose((x) => x.size === s, (x) => x.colour === choice.colour)}
                     >
                       {s}
                     </button>
@@ -80,6 +63,20 @@ export default function ProductDetail({ item, initial }: { item: Product; initia
                   ? choice.stock - (bag[keyOf(item, choice)] || 0) + " available"
                   : "Out of stock"}
               </p>
+              <p className="price">{money(choice.ugx)}</p>
+              <button
+                className="primary"
+                disabled={
+                  !choice.stock || bag[keyOf(item, choice)] >= choice.stock
+                }
+                onClick={() => add(keyOf(item, choice), choice.stock)}
+              >
+                {!choice.stock
+                  ? "Out of stock"
+                  : bag[keyOf(item, choice)] >= choice.stock
+                    ? "All stock in bag"
+                    : "Add to Bag"}
+              </button>
               {item.specs.trim() && (
                 <dl className="specs">
                   {item.specs
@@ -104,7 +101,7 @@ export default function ProductDetail({ item, initial }: { item: Product; initia
                     })}
                 </dl>
               )}
-              {item.category === "Phones" && (
+              {isPhone(item.category) && (
                 <a className="blue" href="/warranty">
                   6-month phone warranty
                 </a>
@@ -113,20 +110,9 @@ export default function ProductDetail({ item, initial }: { item: Product; initia
                 <Truck size={17} /> Delivery &amp; pickup information{" "}
                 <ArrowRight size={15} />
               </a>
-              <h3>{money(choice.ugx)}</h3>
-              <button
-                className="primary"
-                disabled={
-                  !choice.stock || bag[keyOf(item, choice)] >= choice.stock
-                }
-                onClick={() => add(keyOf(item, choice), choice.stock)}
-              >
-                {!choice.stock
-                  ? "Out of stock"
-                  : bag[keyOf(item, choice)] >= choice.stock
-                    ? "All stock in bag"
-                    : "Add to Bag"}
-              </button>
+              {!full && (
+                <a className="blue" href={`/product/${encodeURIComponent(item.id)}`}>View full page</a>
+              )}
 </>
   );
 }

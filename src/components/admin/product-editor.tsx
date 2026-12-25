@@ -105,7 +105,7 @@ export default function ProductEditor({
         setMessage({ ok: false, text: result.message });
       }
     } catch {
-      setMessage({ ok: false, text: "Upload failed. Please try again." });
+      setMessage({ ok: false, text: "Upload failed. Use a JPG, PNG or WebP photo (iPhone HEIC is not supported)." });
     } finally {
       setUploading(false);
       if (fileRef.current) fileRef.current.value = "";

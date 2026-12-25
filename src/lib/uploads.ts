@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 
@@ -55,4 +55,10 @@ export async function readUploadedImage(name: string) {
   } catch {
     return null;
   }
+}
+
+// Deletes an uploaded photo once no product uses it.
+export async function removeUnused(url: string | undefined, products: { image: string }[]) {
+  if (!url?.startsWith("/api/uploads/") || products.some((p) => p.image === url)) return;
+  await unlink(path.join(uploadDir(), path.basename(url))).catch(() => {});
 }

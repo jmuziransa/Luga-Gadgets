@@ -22,7 +22,7 @@ import { authorized, matches, readStore, token } from "../data";
 import { logActivity } from "@/lib/activity";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { allow } from "@/lib/limit";
-import { saveUploadedImage } from "@/lib/uploads";
+import { removeUnused, saveUploadedImage } from "@/lib/uploads";
 
 export type ActionResult = { ok: boolean; message: string };
 
@@ -136,7 +136,7 @@ function sanitizeStore(content: Store): { store?: Store; error?: string } {
 }
 
 export async function login(password: string) {
-  if (!(await allow("login", 8))) return false;
+  if (!(await allow("login", 8))) return "limited" as const;
   let ok = false;
   try {
     const db = await getDb();
@@ -167,6 +167,8 @@ export async function login(password: string) {
 }
 
 export async function logout() {
+  // Recorded so that any copy of an older session cookie stops working.
+  if (await authorized()) await logActivity("signout", "Admin signed out");
   (await cookies()).delete("luga_admin");
   redirect("/admin");
 }
@@ -300,6 +302,9 @@ export async function saveProduct(
       }),
     ),
   };
+  const combos = new Set(product.variants.map((v) => `${v.colour}|${v.size}`.toLowerCase()));
+  if (combos.size < product.variants.length)
+    return { ok: false, message: "Two options are the same. Give them a different colour or size." };
   const error = validateProduct(product, store.categories);
   if (error) return { ok: false, message: error };
 
@@ -322,6 +327,7 @@ export async function saveProduct(
         )
       : [product, ...store.products];
   await writeStore({ ...store, products });
+  await removeUnused(store.products[existingIndex]?.image, products);
   await logActivity("publish", `Product saved — ${product.name}`);
   revalidatePath("/", "layout");
   return { ok: true, message: `Saved “${product.name}”.` };
@@ -340,6 +346,7 @@ export async function deleteProduct(id: string): Promise<ActionResult> {
     ...store,
     products: store.products.filter((p) => p.id !== id),
   });
+  await removeUnused(product.image, store.products.filter((p) => p.id !== id));
   await logActivity("publish", `Product removed — ${product.name}`);
   revalidatePath("/", "layout");
   return { ok: true, message: `Removed “${product.name}”.` };

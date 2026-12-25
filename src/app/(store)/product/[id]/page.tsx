@@ -42,9 +42,9 @@ export default async function Page(props: Props) {
     },
   };
   return (
-    <main className="document">
+    <main className="document product-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, "\\u003c") }} />
-      <ProductDetail item={p} />
+      <ProductDetail item={p} full />
     </main>
   );
 }

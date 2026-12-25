@@ -144,7 +144,7 @@ export function StoreProvider({
     ...inBag.map(
       (o) => `${bag[o.key]} × ${o.name} — ${money(bag[o.key] * o.price)}`,
     ),
-    "Subtotal: " + money(total),
+    "Subtotal: " + money(total) + (currency === "UGX" ? "" : ` (UGX ${total.toLocaleString("en-US")})`),
     "Order method: " + methods[method],
     "Please confirm availability, final price, payment and " +
       (method === 2 ? "pickup details" : "delivery fees") +

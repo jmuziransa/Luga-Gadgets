@@ -6,8 +6,8 @@ import { readUploadedImage } from "@/lib/uploads";
 
 // A JPEG of the product on a light card: chat apps show it reliably.
 export async function GET(_: Request, { params }: { params: Promise<{ id: string }> }) {
-  const id = decodeURIComponent((await params).id);
-  const product = (await readPublicStore()).products.find((p) => p.id === id);
+  const { id } = await params;
+  const product = (await readPublicStore()).products.find((p) => p.id === id || encodeURIComponent(p.id) === id);
   if (!product) return new Response("Not found", { status: 404 });
   const { image } = product;
   if (!image.startsWith("/")) return Response.redirect(image);

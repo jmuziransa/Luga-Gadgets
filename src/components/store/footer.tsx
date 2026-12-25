@@ -31,7 +31,7 @@ export function Footer() {
         <div>
           <b>Shopping</b>
           <Link href="/wishlist">Wishlist</Link>
-          <Link href="/cart">Cart</Link>
+          <Link href="/cart">Bag</Link>
           <a href={contact}>WhatsApp</a>
         </div>
         <div>

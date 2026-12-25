@@ -24,7 +24,7 @@ export default function AboutPage() {
             Contact Us <ArrowRight size={18} />
           </Link>
         </div>
-        <img className="feature" src="/pcs.jpg" alt="Luga Gadgets selection" />
+        <img className="feature" src="/pcs.webp" alt="Luga Gadgets selection" />
       </div>
     </main>
   );

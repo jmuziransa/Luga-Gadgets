@@ -122,7 +122,7 @@ export default function DashboardShell({
                 variant="outline"
                 size="icon"
                 className="relative rounded-xl"
-                aria-label="Website activity"
+                aria-label="New enquiries"
                 asChild
               >
                 <Link href="/admin/activity">

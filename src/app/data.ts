@@ -1,3 +1,5 @@
+import { desc, eq } from "drizzle-orm";
+import { activity } from "@/db/schema";
 import { leads } from "@/db/schema";
 import { resolveHero } from "./catalog";
 import { getDb } from "@/db";
@@ -31,11 +33,14 @@ export async function authorized() {
   const [time, signature] = (
     (await cookies()).get("luga_admin")?.value || ""
   ).split(".");
-  return (
+  const valid =
     !!process.env.ADMIN_PASSWORD &&
     Number(time) > Date.now() &&
-    matches(await token(time).catch(() => ""), signature || "")
-  );
+    matches(await token(time).catch(() => ""), signature || "");
+  if (!valid) return false;
+  const db = await getDb();
+  const [out] = await db.select({ at: activity.createdAt }).from(activity).where(eq(activity.type, "signout")).orderBy(desc(activity.createdAt)).limit(1);
+  return !out || new Date(out.at).getTime() < Number(time) - 28_800_000;
 }
 
 // What shoppers see: no hidden or not-yet-released products, banner resolved.

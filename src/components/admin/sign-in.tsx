@@ -33,13 +33,15 @@ export default function SignIn() {
                 </p>
               </div>
             </div>
+            <h1 className="sr-only">Admin sign-in</h1>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
                 const value = new FormData(e.currentTarget).get("password");
                 start(async () => {
-                  if (!(await login(String(value))))
-                    setError("Incorrect admin password.");
+                  const ok = await login(String(value));
+                  if (ok !== true)
+                    setError(ok === "limited" ? "Too many attempts. Try again in 15 minutes." : "Incorrect admin password.");
                 });
               }}
               className="flex flex-col gap-4"
@@ -49,6 +51,7 @@ export default function SignIn() {
                 <Input
                   type="password"
                   name="password"
+                  autoComplete="current-password"
                   required
                   autoFocus
                   placeholder="Admin password"
