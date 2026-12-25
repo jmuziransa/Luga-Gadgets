@@ -288,6 +288,11 @@ export default function ProductEditor({
                 />
               </Label>
               <SpecFields phone={phoneCategories.includes(product.category)} key={product.category} category={product.category} value={product.specs} onChange={(specs) => set("specs", specs)} />
+              <Label>
+                Warranty in months
+                <Input type="number" min={0} max={120} placeholder="Same as category" value={product.warranty ?? ""} onChange={(e) => set("warranty", e.target.value === "" ? undefined : Number(e.target.value))} />
+                <small>Empty uses the category warranty. 0 means no warranty.</small>
+              </Label>
             </CardContent>
           </Card>
 

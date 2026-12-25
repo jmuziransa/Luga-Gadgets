@@ -3,6 +3,7 @@ import { useState, useTransition } from "react";
 import { deleteEnquiry, setEnquiryStatus } from "@/app/admin/actions";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import ReplyBox from "./reply-box";
 import RecordList from "./record-list";
 
 export type EnquiryRow = {
@@ -73,6 +74,7 @@ export default function EnquiriesTable({ rows }: { rows: EnquiryRow[] }) {
                 <>
                   <a className="font-semibold text-brand" href={row.contact.includes("@") ? `mailto:${row.contact}` : `tel:${row.contact.replace(/[^+\d]/g, "")}`}>{row.contact}</a>
                   <p>{row.message}</p>
+                  <ReplyBox key={row.id} contact={row.contact} name={row.name} onSent={() => start(() => void setEnquiryStatus(row.id, "replied"))} />
                   <select aria-label="Status" disabled={pending} className="rounded-lg border border-line p-2" value={row.status} onChange={(e) => start(() => void setEnquiryStatus(row.id, e.target.value))}>
                     {filters.slice(1).map((f) => <option key={f} value={f.toLowerCase()}>{f}</option>)}
                   </select>

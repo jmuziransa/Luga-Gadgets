@@ -39,7 +39,7 @@ export function LineChart({ points }: { points: SeriesPoint[] }) {
     <div>
       <svg
         viewBox={`0 0 ${W} ${H}`}
-        className="h-auto w-full"
+        className="chart-wipe h-auto w-full"
         role="img"
         aria-label="Enquiries and leads over the last 14 days"
       >
@@ -142,7 +142,7 @@ export function DonutChart({
   let used = 0;
   return (
     <div className="flex flex-wrap items-center gap-6">
-      <div className="relative size-[130px] shrink-0">
+      <div className="chart-pop relative size-[130px] shrink-0">
         <svg viewBox="0 0 100 100" className="size-full -rotate-90">
           <circle
             cx="50"
@@ -216,7 +216,7 @@ export function BarChart({ items }: { items: DonutItem[] }) {
           <span className="text-[11px] font-bold text-ink">{i.value}</span>
           <div className="flex w-full flex-1 items-end">
             <div
-              className="w-full rounded-t-lg bg-brand/90 transition-colors hover:bg-brand"
+              className="chart-grow w-full rounded-t-lg bg-brand/90 transition-colors hover:bg-brand"
               style={{ height: `${(i.value / max) * 100}%` }}
             />
           </div>

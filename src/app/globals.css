@@ -1287,3 +1287,10 @@ select { min-height: 28px; }
 .stock-note { color: #9a5b00; font-weight: 600; }
 .notify, .shop-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
 .notify input, .shop-filters select { padding: 10px; border: 1px solid #cfd8e8; border-radius: 10px; font-size: 16px; }
+/* Quick drawing-in for the overview charts. */
+.chart-wipe { animation: chart-wipe 0.7s ease-out both; }
+.chart-pop { animation: chart-pop 0.6s ease-out both; }
+.chart-grow { transform-origin: bottom; animation: chart-grow 0.6s ease-out both; }
+@keyframes chart-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes chart-pop { from { opacity: 0; transform: scale(0.6) rotate(-120deg); } }
+@keyframes chart-grow { from { transform: scaleY(0); } }

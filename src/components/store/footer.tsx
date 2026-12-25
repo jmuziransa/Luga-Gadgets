@@ -17,7 +17,9 @@ export function Footer() {
             Luga&nbsp;<span>Gadgets</span>
           </Link>
           <p>Phones, laptops, audio and accessories in Kampala, Uganda.</p>
-          <p>6-month warranty on phones.</p>
+          {store.categories.filter((c) => (store.warranties?.[c] ?? 0) > 0).map((c) => (
+            <p key={c}>{store.warranties?.[c]}-month warranty on {c}.</p>
+          ))}
           {store.callPhone && <a href={`tel:+${store.callPhone}`}>Calls: +{store.callPhone}</a>}
           {store.email && <a href={`mailto:${store.email}`}>{store.email}</a>}
         </div>

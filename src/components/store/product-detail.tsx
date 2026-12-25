@@ -2,13 +2,14 @@
 import { createEnquiry } from "@/lib/actions";
 import { useState } from "react";
 import { ArrowRight, Heart, Truck } from "lucide-react";
-import { isPhone, type Product } from "@/app/catalog";
+import { warrantyFor, type Product } from "@/app/catalog";
 import { useStore } from "./context";
 import { keyOf , responsive } from "./helpers";
 
 // Shared by the slide-over drawer and each product's own page.
 export default function ProductDetail({ item, initial, full }: { item: Product; initial?: Product["variants"][number]; full?: boolean }) {
-  const { bag, add, money } = useStore();
+  const { bag, add, money, store } = useStore();
+  const warranty = warrantyFor(store, item);
   const [choice, pick] = useState(initial ?? item.variants.find((v) => v.stock > 0) ?? item.variants[0]);
   const [soldOut, setSoldOut] = useState("");
   const label = (v: Product["variants"][number]) => [v.colour, v.size].filter(Boolean).join(", ");
@@ -109,10 +110,8 @@ export default function ProductDetail({ item, initial, full }: { item: Product; 
                     })}
                 </dl>
               )}
-              {isPhone(item.category) && (
-                <a className="blue" href="/warranty">
-                  6-month phone warranty
-                </a>
+              {warranty > 0 && (
+                <a className="blue" href="/warranty">{warranty}-month warranty</a>
               )}
               <a className="delivery-link" href="/contact">
                 <Truck size={17} /> Delivery &amp; pickup information{" "}

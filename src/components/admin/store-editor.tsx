@@ -1,4 +1,6 @@
 "use client";
+import { uploadProductImage } from "@/app/admin/actions";
+import { prepareImage } from "@/lib/background";
 import { publishSettings } from "@/app/admin/actions";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -30,6 +32,7 @@ export default function StoreEditor({ store }: { store: Store }) {
   const [titles, setTitles] = useState(store.policyTitles ?? {});
   const [callPhone, setCallPhone] = useState(store.callPhone ?? "");
   const [rate, setRate] = useState(String(store.rate ?? 3700));
+  const [shareImage, setShareImage] = useState(store.shareImage ?? "");
   const [hero, setHero] = useState(store.hero ?? []);
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState("");
@@ -44,6 +47,7 @@ export default function StoreEditor({ store }: { store: Store }) {
           policies: draftPolicies,
           policyTitles: titles,
           hero,
+          shareImage,
           callPhone,
           rate: Number(rate),
         });
@@ -171,6 +175,19 @@ export default function StoreEditor({ store }: { store: Store }) {
                 Shillings per US dollar
                 <Input inputMode="numeric" value={rate} onChange={(e) => { setDirty(true); setRate(e.target.value.replace(/\D/g, "")); }} />
               </Label>
+              <Label>
+                Link preview picture (shown when your link is shared)
+                <input type="file" accept="image/png,image/jpeg,image/webp" onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  const form = new FormData();
+                  form.append("file", (await prepareImage(file, false)).file);
+                  const result = await uploadProductImage(form);
+                  if (result.ok) { setShareImage(result.url); setDirty(true); } else alert(result.message);
+                }} />
+              </Label>
+              <img src={shareImage || "/og.jpg?v=2"} alt="Link preview" className="max-h-40 w-fit rounded-xl border border-line" />
+              {shareImage && <Button type="button" variant="outline" onClick={() => { setShareImage(""); setDirty(true); }}>Use the default picture</Button>}
               <Label>
                 Order email address
                 <Input

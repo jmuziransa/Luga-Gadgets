@@ -28,6 +28,7 @@ export type Product = {
   featured: boolean;
   hidden: boolean;
   publishAt?: string;
+  warranty?: number;
   variants: Variant[];
 };
 export type Store = {
@@ -39,6 +40,8 @@ export type Store = {
   callPhone?: string;
   rate?: number;
   phoneCategories?: string[];
+  warranties?: Record<string, number>;
+  shareImage?: string;
   hero?: HeroSlide[];
   products: Product[];
 };
@@ -297,6 +300,7 @@ function normalizeContent(value: unknown): Store {
       image: typeof p.image === "string" ? p.image : "",
       featured: !!p.featured,
       hidden: !!p.hidden,
+      warranty: months(p.warranty),
       publishAt: validDate(p.publishAt),
       variants: Array.isArray(p.variants) && p.variants.length
         ? p.variants.map((v) => ({
@@ -334,9 +338,22 @@ export const isPhone = (category: string) =>
 
 export function settingsOf(value: unknown) {
   const v = (value ?? {}) as Partial<Store>;
+  const phones = Array.isArray(v.phoneCategories) ? v.phoneCategories.map(String) : ["Phones"];
   return {
+    warranties: Object.fromEntries(
+      v.warranties ? Object.entries(v.warranties).map(([c, m]) => [c, months(m) ?? 0]) : phones.map((c) => [c, 6]),
+    ) as Record<string, number>,
+    shareImage: String(v.shareImage ?? "").startsWith("/api/uploads/") ? String(v.shareImage) : "",
     callPhone: String(v.callPhone ?? "256775610125").replace(/\D/g, "").slice(0, 15),
     rate: Number(v.rate) >= 100 && Number(v.rate) <= 100000 ? Number(v.rate) : 3700,
-    phoneCategories: Array.isArray(v.phoneCategories) ? v.phoneCategories.map(String) : ["Phones"],
+    phoneCategories: phones,
   };
 }
+
+// Whole months from 0 to 120; undefined means "not set".
+export function months(value: unknown) {
+  if (value === undefined || value === null || value === "" || !Number.isFinite(Number(value))) return undefined;
+  return Math.min(120, Math.max(0, Math.round(Number(value))));
+}
+
+export const warrantyFor = (store: Store, p: Product) => p.warranty ?? store.warranties?.[p.category] ?? 0;

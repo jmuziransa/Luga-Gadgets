@@ -1,14 +1,14 @@
 "use client";
-import { setPhoneCategory } from "@/app/admin/actions";
+import { setCategorySettings } from "@/app/admin/actions";
+import CategorySettings from "./category-settings";
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   ArrowRight,
-  Check,
   FolderPlus,
   Package,
-  Pencil,
+  SlidersHorizontal,
   Plus,
   Trash2,
   X,
@@ -35,7 +35,6 @@ export default function CategoriesPanel({ store }: { store: Store }) {
   const [pending, start] = useTransition();
   const [newName, setNewName] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
-  const [editName, setEditName] = useState("");
   const [result, setResult] = useState<ActionResult | null>(null);
 
   function run(action: () => Promise<ActionResult>, after?: () => void) {
@@ -60,18 +59,6 @@ export default function CategoriesPanel({ store }: { store: Store }) {
     run(
       () => saveCategory({ name }),
       () => setNewName(""),
-    );
-  }
-
-  function renameCategory(originalName: string) {
-    const name = editName.trim();
-    if (!name || name === originalName) {
-      setEditing(null);
-      return;
-    }
-    run(
-      () => saveCategory({ name, originalName }),
-      () => setEditing(null),
     );
   }
 
@@ -138,16 +125,11 @@ export default function CategoriesPanel({ store }: { store: Store }) {
                 0,
               );
               const previews = products.slice(0, 3);
-              const isEditing = editing === category;
               return (
                 <div
                   key={category}
                   className="group flex flex-col rounded-2xl border border-line bg-white p-4 transition-all hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-[0_8px_24px_rgba(16,26,46,0.08)]"
                 >
-                  <label className="mb-2 flex items-center gap-2 text-[12px] font-semibold text-muted">
-                    <input type="checkbox" checked={!!store.phoneCategories?.includes(category)} disabled={pending} onChange={(e) => run(() => setPhoneCategory(category, e.target.checked))} />
-                    Phones (6-month warranty)
-                  </label>
                   <div className="flex items-start justify-between gap-2">
                     <Link
                       href={`/admin/store/category/${slugifyCategory(category)}`}
@@ -197,14 +179,11 @@ export default function CategoriesPanel({ store }: { store: Store }) {
                         variant="ghost"
                         size="icon"
                         className="size-8"
-                        aria-label={`Rename ${category}`}
+                        aria-label={`Settings for ${category}`}
                         disabled={pending}
-                        onClick={() => {
-                          setEditing(isEditing ? null : category);
-                          setEditName(category);
-                        }}
+                        onClick={() => { setResult(null); setEditing(category); }}
                       >
-                        <Pencil className="size-3.5" />
+                        <SlidersHorizontal className="size-4" />
                       </Button>
                       <Button
                         variant="ghost"
@@ -219,44 +198,7 @@ export default function CategoriesPanel({ store }: { store: Store }) {
                     </div>
                   </div>
 
-                  {isEditing ? (
-                    <form
-                      className="mt-3 flex gap-2"
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        renameCategory(category);
-                      }}
-                    >
-                      <Input
-                        autoFocus
-                        value={editName}
-                        onChange={(e) => setEditName(e.target.value)}
-                        maxLength={40}
-                        aria-label={`New name for ${category}`}
-                        className="h-8"
-                      />
-                      <Button
-                        type="submit"
-                        size="icon"
-                        className="size-8"
-                        aria-label="Save category name"
-                        disabled={pending || !editName.trim()}
-                      >
-                        <Check className="size-3.5" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon"
-                        className="size-8"
-                        aria-label="Cancel rename"
-                        onClick={() => setEditing(null)}
-                      >
-                        <X className="size-3.5" />
-                      </Button>
-                    </form>
-                  ) : (
-                    <div className="mt-3 flex items-center justify-between gap-2">
+                                      <div className="mt-3 flex items-center justify-between gap-2">
                       <div className="flex flex-wrap gap-1">
                         {live.length < products.length && (
                           <Badge variant="neutral">
@@ -274,7 +216,7 @@ export default function CategoriesPanel({ store }: { store: Store }) {
                         Open <ArrowRight className="size-3.5" />
                       </Link>
                     </div>
-                  )}
+
                 </div>
               );
             })}
@@ -296,6 +238,27 @@ export default function CategoriesPanel({ store }: { store: Store }) {
           </div>
         </CardContent>
       </Card>
+
+      {editing && (
+        <CategorySettings
+          key={editing}
+          name={editing}
+          warranty={store.warranties?.[editing] ?? 0}
+          phone={!!store.phoneCategories?.includes(editing)}
+          pending={pending}
+          error={result && !result.ok ? result.message : ""}
+          onClose={() => setEditing(null)}
+          onSave={(name, warranty, phone) =>
+            run(async () => {
+              if (name !== editing) {
+                const renamed = await saveCategory({ name, originalName: editing });
+                if (!renamed.ok) return renamed;
+              }
+              return setCategorySettings(name, warranty, phone);
+            }, () => setEditing(null))
+          }
+        />
+      )}
     </div>
   );
 }

@@ -16,6 +16,7 @@ import {
   slugifyCategory,
   validDate,
   settingsOf,
+  months,
   type Product,
   type Store,
 } from "../catalog";
@@ -104,6 +105,7 @@ function sanitizeStore(content: Store): { store?: Store; error?: string } {
       image: str(raw.image, 2000),
       featured: !!raw.featured,
       hidden: !!raw.hidden,
+      warranty: months(raw.warranty),
       publishAt: validDate(raw.publishAt),
       variants: (Array.isArray(raw.variants) ? raw.variants : []).map((v) => ({
         colour: str(v?.colour, 60),
@@ -189,6 +191,7 @@ export async function save(content: Store) {
     hero: content.hero,
     callPhone: content.callPhone,
     rate: content.rate,
+    shareImage: content.shareImage,
   });
   if (!result.store) return result.error || "Please check the store details.";
   await writeStore(result.store);
@@ -241,7 +244,7 @@ export async function saveCategory(input: {
     const products = store.products.map((p) =>
       p.category === originalName ? { ...p, category: name } : p,
     );
-    await writeStore({ ...store, categories, products, phoneCategories: store.phoneCategories?.map((c) => (c === originalName ? name : c)) });
+    await writeStore({ ...store, categories, products, phoneCategories: store.phoneCategories?.map((c) => (c === originalName ? name : c)), warranties: Object.fromEntries(Object.entries(store.warranties ?? {}).map(([c, m]) => [c === originalName ? name : c, m])) });
     await logActivity("publish", `Category renamed: ${originalName} → ${name}`);
   } else {
     if (store.categories.length >= 60)
@@ -294,6 +297,7 @@ export async function saveProduct(
     image: str(input?.image, 2000),
     featured: !!input?.featured,
     hidden: !!input?.hidden,
+    warranty: months(input?.warranty),
     publishAt: validDate(input?.publishAt),
     variants: (Array.isArray(input?.variants) ? input.variants : []).map(
       (v) => ({
@@ -428,19 +432,24 @@ export async function changePassword(current: string, next: string) {
 
 // Publishes only what the Store screen edits, so newer product changes are kept.
 export async function publishSettings(
-  changes: Pick<Store, "phone" | "email" | "policies" | "policyTitles" | "hero" | "callPhone" | "rate">,
+  changes: Pick<Store, "phone" | "email" | "policies" | "policyTitles" | "hero" | "callPhone" | "rate" | "shareImage">,
 ) {
   const current = await readStore();
   return save({ ...current, ...changes });
 }
 
-export async function setPhoneCategory(name: string, on: boolean): Promise<ActionResult> {
+export async function setCategorySettings(name: string, warranty: number, phone: boolean): Promise<ActionResult> {
   if (!(await authorized())) return { ok: false, message: "Session expired. Sign in again." };
   const store = await readStore();
-  const rest = (store.phoneCategories ?? ["Phones"]).filter((c) => c !== name);
-  await writeStore({ ...store, phoneCategories: on ? [...rest, name] : rest });
+  if (!store.categories.includes(name)) return { ok: false, message: "That category no longer exists." };
+  const rest = (store.phoneCategories ?? []).filter((c) => c !== name);
+  await writeStore({
+    ...store,
+    phoneCategories: phone ? [...rest, name] : rest,
+    warranties: { ...store.warranties, [name]: months(warranty) ?? 0 },
+  });
   revalidatePath("/", "layout");
-  return { ok: true, message: on ? `${name} now has phone features.` : `Phone features removed from ${name}.` };
+  return { ok: true, message: `${name} saved.` };
 }
 
 // Ends every session, including this one.

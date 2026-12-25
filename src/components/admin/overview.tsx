@@ -222,7 +222,9 @@ function Kpi({
           </div>
           <p className="text-[12px] font-semibold text-muted">{title}</p>
           <p className="mt-0.5 truncate text-xl sm:text-2xl font-extrabold tracking-tight text-ink">
-            <CountUp value={value} />
+            <motion.span key={value} className="inline-block" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+              <CountUp value={value} />
+            </motion.span>
           </p>
         </CardContent>
       </Card>
@@ -237,7 +239,8 @@ function CountUp({ value }: { value: string }) {
     if (!match) return;
     const digits = match[0].split(".")[1]?.length ?? 0;
     const controls = animate(0, Number(match[0].replace(/,/g, "")), {
-      duration: 0.9,
+      duration: 1,
+      ease: "linear",
       onUpdate: (n) => {
         const text = n.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits });
         if (ref.current) ref.current.textContent = value.replace(match[0], text);
