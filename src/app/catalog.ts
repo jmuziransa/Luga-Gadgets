@@ -29,6 +29,7 @@ export type Product = {
   hidden: boolean;
   publishAt?: string;
   warranty?: number;
+  discount?: number;
   variants: Variant[];
 };
 export type Store = {
@@ -301,6 +302,7 @@ function normalizeContent(value: unknown): Store {
       featured: !!p.featured,
       hidden: !!p.hidden,
       warranty: months(p.warranty),
+      discount: discountOf(p.discount),
       publishAt: validDate(p.publishAt),
       variants: Array.isArray(p.variants) && p.variants.length
         ? p.variants.map((v) => ({
@@ -357,3 +359,13 @@ export function months(value: unknown) {
 }
 
 export const warrantyFor = (store: Store, p: Product) => p.warranty ?? store.warranties?.[p.category] ?? 0;
+
+// Percentage off, 1 to 90. Anything else means no discount.
+export function discountOf(value: unknown) {
+  const n = Math.round(Number(value));
+  return n >= 1 && n <= 90 ? n : undefined;
+}
+
+// What the shopper pays, rounded to the nearest UGX 100 when discounted.
+export const salePrice = (p: { discount?: number }, ugx: number) =>
+  p.discount ? Math.round((ugx * (100 - p.discount)) / 10000) * 100 : ugx;

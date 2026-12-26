@@ -17,6 +17,7 @@ import {
   validDate,
   settingsOf,
   months,
+  discountOf,
   type Product,
   type Store,
 } from "../catalog";
@@ -106,6 +107,7 @@ function sanitizeStore(content: Store): { store?: Store; error?: string } {
       featured: !!raw.featured,
       hidden: !!raw.hidden,
       warranty: months(raw.warranty),
+      discount: discountOf(raw.discount),
       publishAt: validDate(raw.publishAt),
       variants: (Array.isArray(raw.variants) ? raw.variants : []).map((v) => ({
         colour: str(v?.colour, 60),
@@ -298,6 +300,7 @@ export async function saveProduct(
     featured: !!input?.featured,
     hidden: !!input?.hidden,
     warranty: months(input?.warranty),
+    discount: discountOf(input?.discount),
     publishAt: validDate(input?.publishAt),
     variants: (Array.isArray(input?.variants) ? input.variants : []).map(
       (v) => ({

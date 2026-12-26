@@ -2,7 +2,7 @@
 import { createEnquiry } from "@/lib/actions";
 import { useState } from "react";
 import { ArrowRight, Heart, Truck } from "lucide-react";
-import { warrantyFor, type Product } from "@/app/catalog";
+import { salePrice, warrantyFor, type Product } from "@/app/catalog";
 import { useStore } from "./context";
 import { keyOf , responsive } from "./helpers";
 
@@ -72,7 +72,11 @@ export default function ProductDetail({ item, initial, full }: { item: Product; 
                   ? choice.stock - (bag[keyOf(item, choice)] || 0) + " available"
                   : "Out of stock"}
               </p>
-              <p className="price">{money(choice.ugx)}</p>
+              <p className="price">
+                {!!item.discount && <><s>{money(choice.ugx)}</s>{" "}</>}
+                {money(salePrice(item, choice.ugx))}
+                {!!item.discount && <span className="deal">{item.discount}% OFF</span>}
+              </p>
               <button
                 className="primary"
                 disabled={

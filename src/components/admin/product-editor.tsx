@@ -289,6 +289,11 @@ export default function ProductEditor({
               </Label>
               <SpecFields phone={phoneCategories.includes(product.category)} key={product.category} category={product.category} value={product.specs} onChange={(specs) => set("specs", specs)} />
               <Label>
+                Discount (% off)
+                <Input type="number" min={0} max={90} placeholder="No discount" value={product.discount ?? ""} onChange={(e) => set("discount", e.target.value === "" ? undefined : Math.min(90, Math.max(0, Math.round(Number(e.target.value)))))} />
+                <small>Shows “% OFF” and crosses out the old price. Applies to every option. Empty means no discount.</small>
+              </Label>
+              <Label>
                 Warranty in months
                 <Input type="number" min={0} max={120} placeholder="Same as category" value={product.warranty ?? ""} onChange={(e) => set("warranty", e.target.value === "" ? undefined : Number(e.target.value))} />
                 <small>Empty uses the category warranty. 0 means no warranty.</small>

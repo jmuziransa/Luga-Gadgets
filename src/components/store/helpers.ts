@@ -1,4 +1,4 @@
-import type { Product, Variant } from "@/app/catalog";
+import { salePrice, type Product, type Variant } from "@/app/catalog";
 
 export const navigation = {
   home: "Home",
@@ -52,8 +52,10 @@ export const keyOf = (p: Product, v: Variant) => {
   return i === 0 ? p.id : `${p.id}-${i}`;
 };
 
-export const priced = (p: Product) =>
+// Price before any discount, then the price actually charged.
+export const listed = (p: Product) =>
   p.variants.find((v) => v.stock > 0)?.ugx ?? p.variants[0]?.ugx ?? 0;
+export const priced = (p: Product) => salePrice(p, listed(p));
 
 export const stocked = (p: Product) =>
   p.variants.reduce((a, v) => a + v.stock, 0);

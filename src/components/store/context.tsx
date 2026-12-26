@@ -1,4 +1,5 @@
 "use client";
+import { salePrice } from "@/app/catalog";
 import {
   createContext,
   useContext,
@@ -76,7 +77,7 @@ export function StoreProvider({
       v,
       key: keyOf(p, v),
       name: [p.name, v.colour, v.size].filter(Boolean).join(" · "),
-      price: v.ugx,
+      price: salePrice(p, v.ugx),
       limit: v.stock,
     })),
   );

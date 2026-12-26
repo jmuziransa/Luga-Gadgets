@@ -49,3 +49,32 @@ test("an enquiry is only marked replied after confirming", async ({ page, contex
   await expect(status).toHaveValue("replied");
   await noSidewaysScroll(page);
 });
+
+test("a discount shows in the shop and cart, and prices can be filtered", async ({ page }) => {
+  await page.goto("/admin/store/product/phones");
+  await page.locator('input[name="password"]').fill("e2e-password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByLabel(/Discount/).fill("30");
+  const saved = page.waitForResponse((r) => r.request().method() === "POST");
+  await page.getByRole("button", { name: "Save product" }).click();
+  await saved;
+
+  await page.goto("/shop");
+  await expect(page.getByText("30% OFF")).toBeVisible();
+  const price = page.getByRole("combobox", { name: "Price" });
+  const amounts = async () => (await page.locator(".grid article .prices b").allInnerTexts()).map((t) => Number(t.replace(/\D/g, "")));
+  await price.selectOption("low");
+  await expect.poll(async () => String(await amounts())).toBe(String((await amounts()).sort((a, b) => a - b)));
+  await price.selectOption("high");
+  await expect.poll(async () => String(await amounts())).toBe(String((await amounts()).sort((a, b) => b - a)));
+  await price.selectOption("custom");
+  await page.getByRole("textbox", { name: "Lowest price" }).fill("2587400");
+  await page.getByRole("textbox", { name: "Highest price" }).fill("2587400");
+  await expect(page.locator(".grid article")).toHaveCount(1);
+  await noSidewaysScroll(page);
+
+  await page.goto("/product/phones");
+  await page.getByRole("button", { name: "Add to Cart" }).first().click();
+  await page.goto("/cart");
+  await expect(page.getByRole("heading", { name: /Subtotal/ })).toContainText("2,587,400");
+});

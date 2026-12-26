@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { salePrice } from "@/app/catalog";
 import { readPublicStore } from "@/app/data";
 import ProductDetail from "@/components/store/product-detail";
 import { siteUrl } from "@/lib/site";
@@ -25,7 +26,7 @@ export async function generateMetadata(props: Props) {
 export default async function Page(props: Props) {
   const p = await find(props);
   if (!p) notFound();
-  const prices = p.variants.map((v) => v.ugx);
+  const prices = p.variants.map((v) => salePrice(p, v.ugx));
   const data = {
     "@context": "https://schema.org",
     "@type": "Product",

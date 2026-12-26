@@ -3,7 +3,7 @@ import { Heart, Plus } from "lucide-react";
 import Link from "next/link";
 import type { Product } from "@/app/catalog";
 import { useStore } from "./context";
-import { keyOf, priced, stocked , responsive } from "./helpers";
+import { keyOf, listed, priced, stocked, responsive } from "./helpers";
 import { useReveal } from "./use-reveal";
 
 export default function ProductCard({
@@ -39,6 +39,7 @@ export default function ProductCard({
           fill={liked ? "#0767eb" : "none"}
         />
       </button>
+      {!!product.discount && <span className="deal">{product.discount}% OFF</span>}
       <Link className="photo" href={href} onClick={quickView}>
         <img {...responsive(product.image, "(max-width: 760px) 50vw, 300px")} src={product.image} alt={product.name} loading="lazy" decoding="async" />
       </Link>
@@ -50,7 +51,10 @@ export default function ProductCard({
         <Link href={href} onClick={quickView}>{product.name}</Link>
       </h3>
       <div className="row">
-        <b>{money(priced(product))}</b>
+        <span className="prices">
+          {!!product.discount && <s>{money(listed(product))}</s>}
+          <b>{money(priced(product))}</b>
+        </span>
         <button
           className="add"
           aria-label={`Add ${product.name} to cart`}
